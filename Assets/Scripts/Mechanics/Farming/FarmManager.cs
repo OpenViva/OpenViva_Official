@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,11 +12,16 @@ public class FarmManager : MonoBehaviour
     public readonly string DIRECTORY_PATH = "Assets/Personal/Persistence";
     public readonly string FILE_NAME = "Temp_FarmingData.txt";
 
-    public int CropsPerSeed { private set; get; } = 16;
+    public int CropsPerSeed { private set; get; } = 4;
 
     [Header("Inventory")]
-    public int WheatSeeds = 0 ;
+    public int WheatSeeds = 0;
+    public int SecondSeeds = 0;
+    public int ThirdSeeds = 0;
+
     public int WheatCrops = 0;
+    public int SecondCrops = 0;
+    public int ThirdCrops = 0;
 
     [Header("UI")]
     [SerializeField] private GameObject _scrollviewContent;
@@ -25,7 +31,6 @@ public class FarmManager : MonoBehaviour
 
     [Header("Development")]
     [SerializeField] private InputAction _temp_saveAction;
-
 
     private void Awake()
     {
@@ -43,7 +48,7 @@ public class FarmManager : MonoBehaviour
         _farmPlots = FindObjectsByType<FarmPlot>(FindObjectsSortMode.None).ToList();
 
         LoadFarmingData();
-        InitFarmCanvas();
+        StartCoroutine(InitFarmCanvas());
     }
 
     private void Update()
@@ -77,7 +82,7 @@ public class FarmManager : MonoBehaviour
         Debug.Log("Farming data loaded");
     }
 
-    private void InitFarmCanvas()
+    private IEnumerator InitFarmCanvas()
     {
         int panelsCreated = 0;
         foreach (FarmPlot plot in _farmPlots)
@@ -86,9 +91,8 @@ public class FarmManager : MonoBehaviour
             FarmingUIPanel panelScript = newPanel.GetComponent<FarmingUIPanel>();
 
             panelsCreated++;
-            int cropsPerSeed = plot.CropAmount / CropsPerSeed;
-            panelScript.InitializePanel(panelsCreated, plot.Name, plot.CropAmount);
-            plot.AssignUIPanel(panelScript);
+            yield return new WaitUntil(() => plot.Yield != 0);
+            panelScript.InitializePanel(panelsCreated, plot.Name, plot.Yield);
         }
     }
 

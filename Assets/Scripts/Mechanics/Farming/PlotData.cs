@@ -6,8 +6,19 @@ public static class PlotData
 {
     public enum CropTypes
     {
+        Wheat,
+        Second,
+        Third,
+        None
+    }
+
+    public enum PlotStates
+    {
         None,
-        Wheat
+        Unpurchased,
+        Purchased,
+        Growing,
+        Waiting
     }
 
     [Serializable]

@@ -1,42 +1,35 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using static PlotData;
 
 public class FarmPlot : MonoBehaviour
 {
-    public enum PlotStates
-    {
-        None,
-        Unpurchased,
-        Purchased,
-        Growing,
-        Waiting
-    }
-    public PlotStates CurrentState { private set; get; } = PlotStates.None;
-
     // Initialization
-    [SerializeField][Min(0.01f)] private float _plotArea = 7.5f;
-    [SerializeField][Min(0.01f)] private float _cropSpacing = 1.5f;
     [SerializeField] private string _name = "Small Plot";
     [SerializeField] private int _price = 100;
 
+    [Header("Plant Groups")]
+    [SerializeField] private PlantGroup _wheatGroup;
+    [SerializeField] private PlantGroup _secondGroup;
+    [SerializeField] private PlantGroup _thirdGroup;
+
+    public PlotStates CurrentState { private set; get; } = PlotStates.None;
     public string Name { private set; get; }
     public int Price { private set; get; } 
-    public int CropAmount { private set; get; } = 0;
+    public int Yield { private set; get; } = 0;
 
-    private List<Vector3> _cropPositions;
-    private FarmingUIPanel _plotUIPanel;
     private Player _player;
 
     // Actions
     public Action OnStateChanged;
     public Action OnPurchaseFailed;
     public Action<bool> OnInRangeChanged;
+    public Action<bool> OnSeedSelectionChanged;
 
     // Persistense
+    [Header("Persistence")]
     [SerializeField] private int _plotID;
     public bool IsPurchased { private set; get; } = false;
     public CropTypes CurrentCrop { private set; get; } = CropTypes.None;
@@ -49,20 +42,19 @@ public class FarmPlot : MonoBehaviour
     private string _directory;
     private string _file;
     private bool _isLoading = false;
+    private bool _initialLoadComplete = false;
 
     // Runtime
-    private bool _inRange;
+    private bool _inRange = false;
+    private bool _isBusy = false;
 
     // Development
-    private const int MAX_GIZMO_DRAWS = 1024;
-    private const int MAX_CROPS = 65536;
     private int _temp_playerFunds = 999999999/*0*/;
 
     private void Awake()
     {
         Name = _name;
         Price = _price;
-        GenerateGrid();
     }
 
     private void OnEnable()
@@ -73,7 +65,8 @@ public class FarmPlot : MonoBehaviour
     private void Start()
     {
         _player = FindFirstObjectByType<Player>();
-        DetermineState();
+        DetermineCropAmount();
+        StartCoroutine(DetermineState());
     }
 
     private void OnTriggerEnter(Collider other)
@@ -85,44 +78,9 @@ public class FarmPlot : MonoBehaviour
         }
     }
 
-    private void GenerateGrid()
+    private IEnumerator DetermineState()
     {
-        if (_plotArea <= 0 || _cropSpacing <= 0)
-        {
-            Debug.LogError("What are you trying to achieve?" +
-                "\nSet Plot Area and Crop Spacing to positive values in the editor, then re-enter play mode." +
-                "\nThis plot has been destroyed.");
-            Destroy(this);
-            return;
-        }
-
-        _cropPositions = new();
-        CropAmount = 0;
-        Vector3 current = new(-_cropSpacing, -_cropSpacing);
-
-        while (current.x > -_plotArea)
-        {
-            while (current.y > -_plotArea)
-            {
-                if (CropAmount > MAX_CROPS)
-                {
-                    Debug.LogWarning("The amount of crops has exceeded a safe amount." +
-                        "\nDecrease Plot Area or increase Crop Spacing." +
-                        "\nAborting.");
-                    Gizmos.color = Color.red;
-                    return;
-                }
-                _cropPositions.Add(current);
-                CropAmount++;
-                current.y -= _cropSpacing;
-            }
-            current.y = -_cropSpacing;
-            current.x -= _cropSpacing;
-        }
-    }
-
-    private void DetermineState()
-    {
+        yield return new WaitUntil(() => _initialLoadComplete);
         PlotStates state = PlotStates.None;
         if (!IsPurchased) state = PlotStates.Unpurchased;
         else if (IsPurchased) state = PlotStates.Purchased;
@@ -139,30 +97,30 @@ public class FarmPlot : MonoBehaviour
         {
             case PlotStates.Unpurchased:
                 IsPurchased = false;
-                CurrentCrop = 0;
-                TimeLeft = 0;
-                Condition = 100;
-                Irrigation = 0;
-                _pestCount = 0;
-                _weedCount = 0;
                 break;
 
             case PlotStates.Purchased:
                 IsPurchased = true;
-                CurrentCrop = 0;
-                TimeLeft = 0;
-                Condition = 100;
-                Irrigation = 0;
-                _pestCount = 0;
-                _weedCount = 0;
                 break;
 
-            case PlotStates.None: break;
+            default: break;
         }
 
         OnStateChanged?.Invoke();
 
         AssignInputs();
+    }
+
+    private void DetermineCropAmount()
+    {
+        Yield = _wheatGroup.GetCount();
+
+        bool validationFailed = false;
+
+        validationFailed = _secondGroup.GetCount() != Yield;
+        validationFailed = _thirdGroup.GetCount() != Yield;
+
+        if (validationFailed) Debug.LogWarning($"Crop amount inconsistency detected in plot {_plotID}");
     }
 
     private void TryPurchase()
@@ -171,6 +129,17 @@ public class FarmPlot : MonoBehaviour
 
         if (_temp_playerFunds < _price) OnPurchaseFailed?.Invoke();
         else SetCurrentState(PlotStates.Purchased);
+    }
+
+    private void ChangeSeedSelection(bool isRightInteraction)
+    {
+        if (!_inRange) return;
+
+        if (!isRightInteraction && (int)CurrentCrop > 0) CurrentCrop--;
+        else if (isRightInteraction && (int)CurrentCrop < ((int)CropTypes.None) - 1) CurrentCrop++;
+        else return;
+
+        OnSeedSelectionChanged?.Invoke(isRightInteraction);
     }
 
     private void OnTriggerExit(Collider other)
@@ -189,8 +158,6 @@ public class FarmPlot : MonoBehaviour
     }
 
     #region Helpers
-    public void AssignUIPanel(FarmingUIPanel panel) { _plotUIPanel = panel; }
-
     private void AssignInputs()
     {
         switch (CurrentState)
@@ -199,7 +166,12 @@ public class FarmPlot : MonoBehaviour
                 _player.Controls.Viva.UniversalInteractHold.performed += context => TryPurchase();
                 break;
 
-            case PlotStates.None: break;
+            case PlotStates.Purchased:
+                _player.Controls.Viva.InteractLeft.performed += context => ChangeSeedSelection(false);
+                _player.Controls.Viva.InteractRight.performed += context => ChangeSeedSelection(true);
+                break;
+
+            default: break;
         }
     }
 
@@ -211,7 +183,12 @@ public class FarmPlot : MonoBehaviour
                 _player.Controls.Viva.UniversalInteractHold.performed -= context => TryPurchase(); 
                 break;
 
-            case PlotStates.None: break;
+            case PlotStates.Purchased:
+                _player.Controls.Viva.InteractLeft.performed -= context => ChangeSeedSelection(false);
+                _player.Controls.Viva.InteractRight.performed -= context => ChangeSeedSelection(true);
+                break;
+
+           default: break;
         }
     }
     #endregion
@@ -276,6 +253,7 @@ public class FarmPlot : MonoBehaviour
         }
 
         _isLoading = false;
+        _initialLoadComplete = true;
     }
 
     public IEnumerator SavePlotData()
@@ -283,6 +261,8 @@ public class FarmPlot : MonoBehaviour
         if (_isLoading) yield break;
 
         _isLoading = true;
+
+        if (!_isBusy) CurrentCrop = (CropTypes)1;
 
         Plot data = new()
         {
@@ -323,58 +303,5 @@ public class FarmPlot : MonoBehaviour
         _isLoading = false;
     }
 
-    #endregion
-
-    #region Development
-    private void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.purple;
-        Gizmos.matrix = transform.localToWorldMatrix;
-
-        if (_plotArea <= 0 || _cropSpacing <= 0)
-        {
-            Debug.LogError("Plot Area or Crop Spacing is <= 0." +
-                "\nEnsure both are positive values." +
-                "\n(In case you didn't know, you're probably in debug mode.");
-            Gizmos.color = Color.red;
-            Gizmos_DrawArea();
-            return;
-        }
-
-        Gizmos_DrawArea();
-        GenerateGrid();
-
-        if (CropAmount > MAX_GIZMO_DRAWS)
-        {
-            Debug.LogWarning("You are attempting to draw too many gizmos in one frame." +
-                "\nYou're going to crash your editor at this rate." +
-                "\nDecrease Plot Size, increase Crop Spacing or disable gizmos.");
-            Gizmos.color = Color.red;
-            Gizmos_DrawArea();
-            return;
-        }
-
-        Gizmos_DrawCrops();
-    }
-
-    private void Gizmos_DrawArea()
-    {
-        Vector3[] points =
-        {
-            new Vector3(0, 0),
-            new Vector3(-_plotArea, 0),
-            new Vector3(-_plotArea, -_plotArea),
-            new Vector3(0, -_plotArea)
-        };
-
-        for (int i = 0; i < points.Length; i++)
-            Gizmos.DrawLine(points[i], points[(i + 1) % points.Length]);
-    }
-
-    private void Gizmos_DrawCrops()
-    {
-        foreach (Vector3 position in _cropPositions)
-            Gizmos.DrawLine(position + (Vector3.forward * -1), position + (Vector3.forward * 1));
-    }
     #endregion
 }
