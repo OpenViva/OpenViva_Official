@@ -24,9 +24,9 @@ public class FarmManager : MonoBehaviour
     public int ThirdCrops = 0;
 
     [Header("Grow Times")]
-    public float WHEAT_GROW_TIME { private set; get; } = 54000f;
-    public float SECOND_GROW_TIME { private set; get; } = 43200f;
-    public float THIRD_GROW_TIME { private set; get; } = 72000f;
+    public float WHEAT_GROW_TIME { private set; get; } = 90f;
+    public float SECOND_GROW_TIME { private set; get; } = 72f;
+    public float THIRD_GROW_TIME { private set; get; } = 120f;
 
     [Header("UI")]
     [SerializeField] private GameObject _scrollviewContent;

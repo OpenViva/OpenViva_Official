@@ -21,6 +21,9 @@ public class PlotCanvas : MonoBehaviour
     [Header("Growing State")]
     [SerializeField] private GameObject _growingStaticObjects;
 
+    [Header("Waiting State")]
+    [SerializeField] private GameObject _waitingStaticObjects;
+
     private FarmPlot _parentPlot;
     private float _messageDuration = 2f;
     private bool _purchaseFailed = false;
@@ -58,6 +61,7 @@ public class PlotCanvas : MonoBehaviour
             case PlotData.PlotStates.Unpurchased: EnterUnpurchasedState(); break;
             case PlotData.PlotStates.Purchased: EnterPurchasedState(); break;
             case PlotData.PlotStates.Growing: EnterGrowingState(); break;
+            case PlotData.PlotStates.Waiting: EnterWaitingState(); break;
             default: break;
         }
     }
@@ -145,6 +149,13 @@ public class PlotCanvas : MonoBehaviour
         _seedText.gameObject.SetActive(false);
 
         _growingStaticObjects.SetActive(true);
+    }
+
+    private void EnterWaitingState()
+    {
+        _growingStaticObjects.SetActive(false);
+
+        _waitingStaticObjects.SetActive(true);
     }
 
     private void RemoveListeners()

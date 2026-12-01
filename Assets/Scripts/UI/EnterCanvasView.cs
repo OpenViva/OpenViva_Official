@@ -45,6 +45,7 @@ public class EnterCanvasView : MonoBehaviour
 
         Globals.handleMovement = !_isViewEntered;
         Globals.handleKBLook = !_isViewEntered;
+        Globals.allowMenuOpen = !_isViewEntered;
 
         _playerCamera.enabled = !_isViewEntered;
         canvasCamera.enabled = _isViewEntered;
