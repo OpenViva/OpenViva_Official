@@ -27,6 +27,7 @@ public class FarmPlot : MonoBehaviour
     public Action OnPurchaseFailed;
     public Action<bool> OnInRangeChanged;
     public Action<bool> OnSeedSelectionChanged;
+    public Action OnPlantingFailed;
 
     // Persistense
     [Header("Persistence")]
@@ -46,7 +47,6 @@ public class FarmPlot : MonoBehaviour
 
     // Runtime
     private bool _inRange = false;
-    private bool _isBusy = false;
 
     // Development
     private int _temp_playerFunds = 999999999/*0*/;
@@ -69,6 +69,14 @@ public class FarmPlot : MonoBehaviour
         StartCoroutine(DetermineState());
     }
 
+    private void Update()
+    {
+        if (TimeLeft > 0)
+        {
+            TimeLeft -= Time.deltaTime;
+        }
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
@@ -81,9 +89,11 @@ public class FarmPlot : MonoBehaviour
     private IEnumerator DetermineState()
     {
         yield return new WaitUntil(() => _initialLoadComplete);
+
         PlotStates state = PlotStates.None;
         if (!IsPurchased) state = PlotStates.Unpurchased;
-        else if (IsPurchased) state = PlotStates.Purchased;
+        if (IsPurchased) state = PlotStates.Purchased;
+        if (TimeLeft > 0) state = PlotStates.Growing;
 
         if (state != CurrentState) SetCurrentState(state);
     }
@@ -101,6 +111,10 @@ public class FarmPlot : MonoBehaviour
 
             case PlotStates.Purchased:
                 IsPurchased = true;
+                break;
+
+            case PlotStates.Growing:
+                SetPlantScales();
                 break;
 
             default: break;
@@ -128,7 +142,11 @@ public class FarmPlot : MonoBehaviour
         if (!_inRange) return;
 
         if (_temp_playerFunds < _price) OnPurchaseFailed?.Invoke();
-        else SetCurrentState(PlotStates.Purchased);
+        else
+        {
+            _temp_playerFunds -= _price;
+            SetCurrentState(PlotStates.Purchased);
+        }
     }
 
     private void ChangeSeedSelection(bool isRightInteraction)
@@ -140,6 +158,71 @@ public class FarmPlot : MonoBehaviour
         else return;
 
         OnSeedSelectionChanged?.Invoke(isRightInteraction);
+    }
+
+    private void TryPlant()
+    {
+        if (!_inRange) return;
+
+        if (CurrentCrop switch
+        {
+            CropTypes.Wheat => FarmManager.Instance.WheatSeeds,
+            CropTypes.Second => FarmManager.Instance.SecondSeeds,
+            CropTypes.Third => FarmManager.Instance.ThirdSeeds,
+            _ => 0
+        } 
+        < Yield / FarmManager.Instance.CropsPerSeed)
+        {
+            OnPlantingFailed?.Invoke();
+        }
+        else
+        {
+            switch (CurrentCrop)
+            {
+                case CropTypes.Wheat: 
+                    FarmManager.Instance.WheatSeeds -= Yield / FarmManager.Instance.CropsPerSeed; 
+                    TimeLeft = FarmManager.Instance.WHEAT_GROW_TIME;
+                    break;
+
+                case CropTypes.Second: 
+                    FarmManager.Instance.SecondSeeds -= Yield / FarmManager.Instance.CropsPerSeed;
+                    TimeLeft = FarmManager.Instance.SECOND_GROW_TIME;
+                    break;
+
+                case CropTypes.Third: 
+                    FarmManager.Instance.ThirdSeeds -= Yield / FarmManager.Instance.CropsPerSeed;
+                    TimeLeft = FarmManager.Instance.THIRD_GROW_TIME;
+                    break;
+
+                default: break;
+            }
+
+            SetPlantScales();
+            SetCurrentState(PlotStates.Growing);
+        }
+    }
+
+    private void SetPlantScales()
+    {
+        switch (CurrentCrop)
+        {
+            case CropTypes.Wheat:
+                _wheatGroup.SetPlantScales(0.1f);
+                _wheatGroup.gameObject.SetActive(true);
+                break;
+
+            case CropTypes.Second:
+                _secondGroup.SetPlantScales(0.1f);
+                _secondGroup.gameObject.SetActive(true);
+                break;
+
+            case CropTypes.Third:
+                _thirdGroup.SetPlantScales(0.1f);
+                _thirdGroup.gameObject.SetActive(true);
+                break;
+
+            default: break;
+        }
     }
 
     private void OnTriggerExit(Collider other)
@@ -169,6 +252,7 @@ public class FarmPlot : MonoBehaviour
             case PlotStates.Purchased:
                 _player.Controls.Viva.InteractLeft.performed += context => ChangeSeedSelection(false);
                 _player.Controls.Viva.InteractRight.performed += context => ChangeSeedSelection(true);
+                _player.Controls.Viva.UniversalInteractHold.performed += context => TryPlant();
                 break;
 
             default: break;
@@ -186,6 +270,7 @@ public class FarmPlot : MonoBehaviour
             case PlotStates.Purchased:
                 _player.Controls.Viva.InteractLeft.performed -= context => ChangeSeedSelection(false);
                 _player.Controls.Viva.InteractRight.performed -= context => ChangeSeedSelection(true);
+                _player.Controls.Viva.UniversalInteractHold.performed -= context => TryPlant();
                 break;
 
            default: break;
@@ -262,7 +347,7 @@ public class FarmPlot : MonoBehaviour
 
         _isLoading = true;
 
-        if (!_isBusy) CurrentCrop = (CropTypes)1;
+        if (TimeLeft <= 0) CurrentCrop = (CropTypes)1;
 
         Plot data = new()
         {

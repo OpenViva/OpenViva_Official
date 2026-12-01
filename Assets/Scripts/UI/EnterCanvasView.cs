@@ -6,6 +6,8 @@ public class EnterCanvasView : MonoBehaviour
     private bool _isViewEntered = false;
     private Camera _playerCamera;
     private Camera canvasCamera;
+    private bool _isInRange = false;
+    private bool _started = false;
 
     private void Awake()
     {
@@ -14,18 +16,31 @@ public class EnterCanvasView : MonoBehaviour
         canvasCamera = GetComponent<Camera>();
     }
 
+    private void OnEnable()
+    {
+        if (_player != null && _started == true) AssignInputs();
+    }
+
+    private void Start()
+    {
+        AssignInputs();
+        _started = true;
+    }
+
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player")) { AssignInputs(); } 
+        if (other.CompareTag("Player")) { _isInRange = true; } 
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player")) { UnassignInputs(); }
+        if (other.CompareTag("Player")) { _isInRange = false; }
     }
 
     private void ToggleView()
     {
+        if (!_isInRange) return;
+
         _isViewEntered = !_isViewEntered;
 
         Globals.handleMovement = !_isViewEntered;
@@ -40,12 +55,11 @@ public class EnterCanvasView : MonoBehaviour
 
     private void OnDisable()
     {
-        UnassignInputs();
+        if (_player != null) UnassignInputs();
     }
 
     private void AssignInputs()
     {
-        Debug.Log("Entered range.");
         _player.Controls.Viva.UniversalInteract.performed += context => ToggleView();
     }
 
