@@ -1,109 +1,416 @@
-using System.Collections.Generic;
+using System;
+using System.Collections;
+using System.IO;
 using UnityEngine;
+using static PlotData;
 
 public class FarmPlot : MonoBehaviour
 {
-    [SerializeField][Min(0.01f)] private float _plotArea = 7.5f;
-    [SerializeField][Min(0.01f)] private float _cropSpacing = 1.5f;
+    // Initialization
+    [SerializeField] private string _name = "Small Plot";
+    [SerializeField] private int _price = 100;
 
-    private List<Vector3> _cropPositions;
-    private int _cropAmount;
+    [Header("Plant Groups")]
+    [SerializeField] private PlantGroup _wheatGroup;
+    [SerializeField] private PlantGroup _secondGroup;
+    [SerializeField] private PlantGroup _thirdGroup;
+
+    public PlotStates CurrentState { private set; get; } = PlotStates.None;
+    public string Name { private set; get; }
+    public int Price { private set; get; } 
+    public int Yield { private set; get; } = 0;
+
+    private Player _player;
+
+    // Actions
+    public Action OnStateChanged;
+    public Action OnPurchaseFailed;
+    public Action<bool> OnInRangeChanged;
+    public Action<bool> OnSeedSelectionChanged;
+    public Action OnPlantingFailed;
+
+    // Persistense
+    [Header("Persistence")]
+    [SerializeField] private int _plotID;
+    public bool IsPurchased { private set; get; } = false;
+    public CropTypes CurrentCrop { private set; get; } = CropTypes.None;
+    public float TimeLeft { private set; get; } = 0;
+    public float Condition { private set; get; } = 100;
+    public float Irrigation { private set; get; } = 0;
+    private int _pestCount = 0;
+    private int _weedCount = 0;
+
+    private string _directory;
+    private string _file;
+    private bool _isLoading = false;
+    private bool _initialLoadComplete = false;
+
+    // Runtime
+    private bool _inRange = false;
+    private float _totalGrowTime = 0f;
+    private float _nextPhasePercent = 1f;
+    private const float PHASE_GAP = 0.25f;
+
+    // Development
+    private int _temp_playerFunds = 999999999/*0*/;
 
     private void Awake()
     {
-        GenerateGrid();
+        Name = _name;
+        Price = _price;
     }
 
-    private void GenerateGrid()
+    private void OnEnable()
     {
-        if (_plotArea <= 0 || _cropSpacing <= 0)
+        if (CurrentState == PlotStates.None && _player != null) StartCoroutine(DetermineState());
+    }
+
+    private void Start()
+    {
+        _player = FindFirstObjectByType<Player>();
+        DetermineCropAmount();
+        StartCoroutine(DetermineState());
+    }
+
+    private void Update()
+    {
+        if (TimeLeft > 0) TimeLeft -= Time.deltaTime;
+        if (TimeLeft < _totalGrowTime * _nextPhasePercent) SetPlantScales(1 - _nextPhasePercent);
+        if (TimeLeft <= 0 && CurrentState != PlotStates.Waiting) SetCurrentState(PlotStates.Waiting);
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player"))
         {
-            Debug.LogWarning("What are you trying to achieve?" +
-                "\nSet Plot Area and Crop Spacing to positive values in the editor, then re-enter play mode." +
-                "\nThis plot has been destroyed.");
-            Destroy(this);
-            return;
+            _inRange = true;
+            OnInRangeChanged?.Invoke(_inRange);
+        }
+    }
+
+    private IEnumerator DetermineState()
+    {
+        yield return new WaitUntil(() => _initialLoadComplete);
+
+        PlotStates state = PlotStates.None;
+        if (!IsPurchased) state = PlotStates.Unpurchased;
+        if (IsPurchased) state = PlotStates.Purchased;
+        if (TimeLeft > 0) state = PlotStates.Growing;
+        if (TimeLeft <= 0 && _nextPhasePercent == 0) state = PlotStates.Waiting;
+
+        if (state != CurrentState) SetCurrentState(state);
+    }
+
+    private void SetCurrentState(PlotStates state)
+    {
+        UnassignInputs();
+
+        CurrentState = state;
+        switch (CurrentState)
+        {
+            case PlotStates.Unpurchased:
+                IsPurchased = false;
+                break;
+
+            case PlotStates.Purchased:
+                IsPurchased = true;
+                CurrentCrop = 0;
+                break;
+
+            case PlotStates.Growing:
+                PlantCrops();
+                DetermineNextPhasePercent();
+                SetPlantScales(_nextPhasePercent);
+                break;
+
+            default: break;
         }
 
-        _cropPositions = new();
-        _cropAmount = 0;
-        Vector3 current = new(-_cropSpacing, -_cropSpacing);
+        OnStateChanged?.Invoke();
 
-        while (current.x > -_plotArea)
+        AssignInputs();
+    }
+
+    private void DetermineCropAmount()
+    {
+        Yield = _wheatGroup.GetCount();
+
+        bool validationFailed = false;
+
+        validationFailed = _secondGroup.GetCount() != Yield;
+        validationFailed = _thirdGroup.GetCount() != Yield;
+
+        if (validationFailed) Debug.LogWarning($"Crop amount inconsistency detected in plot {_plotID}");
+    }
+
+    private void PurchaseActionPerformed()
+    {
+        if (!_inRange || IsPurchased) return;
+
+        if (_temp_playerFunds < _price) OnPurchaseFailed?.Invoke();
+        else
         {
-            while (current.y > -_plotArea)
+            _temp_playerFunds -= _price;
+            SetCurrentState(PlotStates.Purchased);
+        }
+    }
+
+    private void ChangeSeedSelection(bool isRightInteraction)
+    {
+        if (!_inRange) return;
+
+        if (!isRightInteraction && (int)CurrentCrop > 0) CurrentCrop--;
+        else if (isRightInteraction && (int)CurrentCrop < ((int)CropTypes.None) - 1) CurrentCrop++;
+        else return;
+
+        OnSeedSelectionChanged?.Invoke(isRightInteraction);
+    }
+
+    private void PlantActionPerformed()
+    {
+        if (!_inRange || TimeLeft > 0) return;
+
+        if (CurrentCrop switch
+        {
+            CropTypes.Wheat => FarmManager.Instance.WheatSeeds,
+            CropTypes.Second => FarmManager.Instance.SecondSeeds,
+            CropTypes.Third => FarmManager.Instance.ThirdSeeds,
+            _ => 0
+        } 
+        < Yield / FarmManager.Instance.CropsPerSeed)
+        {
+            OnPlantingFailed?.Invoke();
+        }
+        else
+        {
+            SetCurrentState(PlotStates.Growing);
+
+            TimeLeft = _totalGrowTime;
+            _nextPhasePercent = 1f;
+            SetPlantScales(0.1f);
+        }
+    }
+
+    private void PlantCrops()
+    {
+        switch (CurrentCrop)
+        {
+            case CropTypes.Wheat:
+                FarmManager.Instance.WheatSeeds -= Yield / FarmManager.Instance.CropsPerSeed;
+                _totalGrowTime = FarmManager.Instance.WHEAT_GROW_TIME;
+                _wheatGroup.gameObject.SetActive(true);
+                break;
+
+            case CropTypes.Second:
+                FarmManager.Instance.SecondSeeds -= Yield / FarmManager.Instance.CropsPerSeed;
+                _totalGrowTime = FarmManager.Instance.SECOND_GROW_TIME;
+                _secondGroup.gameObject.SetActive(true);
+                break;
+
+            case CropTypes.Third:
+                FarmManager.Instance.ThirdSeeds -= Yield / FarmManager.Instance.CropsPerSeed;
+                _totalGrowTime = FarmManager.Instance.THIRD_GROW_TIME;
+                _thirdGroup.gameObject.SetActive(true);
+                break;
+
+            default: break;
+        }
+    }
+
+    private void SetPlantScales(float scale)
+    {
+        switch (CurrentCrop)
+        {
+            case CropTypes.Wheat:
+                _wheatGroup.SetPlantScales(scale);
+                break;
+
+            case CropTypes.Second:
+                _secondGroup.SetPlantScales(scale);
+                break;
+
+            case CropTypes.Third:
+                _thirdGroup.SetPlantScales(scale);
+                break;
+
+            default: break;
+        }
+
+        _nextPhasePercent = Mathf.Clamp01(_nextPhasePercent -= PHASE_GAP);
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            _inRange = false;
+            OnInRangeChanged?.Invoke(_inRange);
+        }
+    }
+
+    private void OnDisable()
+    {
+        UnassignInputs();
+        CurrentState = PlotStates.None;
+    }
+
+    #region Helpers
+    private void AssignInputs()
+    {
+        switch (CurrentState)
+        {
+            case PlotStates.Unpurchased:
+                _player.Controls.Viva.UniversalInteractHold.performed += context => PurchaseActionPerformed();
+                break;
+
+            case PlotStates.Purchased:
+                _player.Controls.Viva.InteractLeft.performed += context => ChangeSeedSelection(false);
+                _player.Controls.Viva.InteractRight.performed += context => ChangeSeedSelection(true);
+                _player.Controls.Viva.UniversalInteractHold.performed += context => PlantActionPerformed();
+                break;
+
+            default: break;
+        }
+    }
+
+    private void UnassignInputs()
+    {
+        switch (CurrentState)
+        {
+            case PlotStates.Unpurchased: 
+                _player.Controls.Viva.UniversalInteractHold.performed -= context => PurchaseActionPerformed(); 
+                break;
+
+            case PlotStates.Purchased:
+                _player.Controls.Viva.InteractLeft.performed -= context => ChangeSeedSelection(false);
+                _player.Controls.Viva.InteractRight.performed -= context => ChangeSeedSelection(true);
+                _player.Controls.Viva.UniversalInteractHold.performed -= context => PlantActionPerformed();
+                break;
+
+           default: break;
+        }
+    }
+
+    private void DetermineNextPhasePercent()
+    {
+        float num = 0;
+        while (num < TimeLeft / _totalGrowTime)
+        {
+            num += PHASE_GAP;
+        }
+        _nextPhasePercent = num;
+    }
+    #endregion
+
+    #region Persistence
+    private void GetDataDirectory()
+    {
+        if (Application.isEditor || Application.platform == RuntimePlatform.WindowsPlayer)
+        {
+            string buildFolder = Directory.GetParent(Application.dataPath).FullName;
+            _directory = Path.Combine(buildFolder, FarmManager.Instance.DIRECTORY_PATH);
+        }
+        else if (Application.platform == RuntimePlatform.Android)
+        {
+            _directory = Path.Combine(Application.persistentDataPath, FarmManager.Instance.DIRECTORY_PATH);
+        }
+    }
+
+    public IEnumerator LoadPlotData()
+    {
+        // Fetch file
+        if (_isLoading) yield break;
+
+        _isLoading = true;
+
+        if (_directory == null) GetDataDirectory();
+
+        if (!Directory.Exists(_directory))
+        {
+            Debug.LogError("Directory not found: 'Persistense'");
+            _isLoading = false;
+            yield break;
+        }
+
+        if (_file == null) _file = Directory.GetFiles(_directory, FarmManager.Instance.FILE_NAME)[0];
+
+        if (_file == null || !File.Exists(_file))
+        {
+            Debug.LogError("File not found: FarmingData");
+            _isLoading = false;
+            yield break;
+        }
+
+        // Read file
+        using FileStream fs = new(_file, FileMode.Open, FileAccess.Read);
+        using BinaryReader reader = new(fs);
+
+        while (reader.BaseStream.Position < reader.BaseStream.Length)
+        {
+            Plot plot = PlotData.ReadPlotData(reader);
+
+            if (plot.ID == _plotID)
             {
-                if (_cropAmount > MAX_CROPS)
-                {
-                    Debug.LogWarning("The amount of crops has exceeded a safe amount." +
-                        "\nDecrease Plot Area or increase Crop Spacing." +
-                        "\nAborting.");
-                    return;
-                }
-                _cropPositions.Add(current);
-                _cropAmount++;
-                current.y -= _cropSpacing;
+                IsPurchased = plot.IsPurchased;
+                CurrentCrop = plot.CurrentCrop;
+                TimeLeft = plot.TimeLeft;
+                Condition = plot.Condition;
+                Irrigation = plot.Irrigation;
+                _pestCount = plot.PestCount;
+                _weedCount = plot.WeedCount;
             }
-            current.y = -_cropSpacing;
-            current.x -= _cropSpacing;
         }
+
+        _isLoading = false;
+        _initialLoadComplete = true;
     }
 
-    #region Development
-    private float _gizmoPlotArea;
-    private float _gizmoCropSpacing;
-    private const int MAX_GIZMO_DRAWS = 1024;
-    private const int MAX_CROPS = 65536;
-
-    private void OnDrawGizmosSelected()
+    public IEnumerator SavePlotData()
     {
-        Gizmos.color = Color.purple;
-        Gizmos.matrix = transform.localToWorldMatrix;
+        if (_isLoading) yield break;
 
-        if (_plotArea <= 0 || _cropSpacing <= 0)
+        _isLoading = true;
+
+        if (TimeLeft <= 0) CurrentCrop = 0;
+
+        Plot data = new()
         {
-            Debug.LogError("Plot Area or Crop Spacing is <= 0." +
-                "\nEnsure both are positive values." +
-                "\n(In case you didn't know, you're probably in debug mode.");
-            Gizmos.color = Color.red;
-            Gizmos_DrawArea();
-            return;
-        }
-
-        Gizmos_DrawArea();
-        GenerateGrid();
-
-        if (_cropAmount > MAX_GIZMO_DRAWS)
-        {
-            Debug.LogWarning("You are attempting to draw too many gizmos in one frame." +
-                "\nYou're going to crash your editor at this rate." +
-                "\nDecrease Plot Size, increase Crop Spacing or disable gizmos.");
-            Gizmos.color = Color.red;
-            Gizmos_DrawArea();
-            return;
-        }
-
-        Gizmos_DrawCrops();
-    }
-
-    private void Gizmos_DrawArea()
-    {
-        Vector3[] points =
-        {
-            new Vector3(0, 0),
-            new Vector3(-_plotArea, 0),
-            new Vector3(-_plotArea, -_plotArea),
-            new Vector3(0, -_plotArea)
+            ID = _plotID,
+            IsPurchased = this.IsPurchased,
+            CurrentCrop = this.CurrentCrop,
+            TimeLeft = this.TimeLeft,
+            Condition = this.Condition,
+            Irrigation = this.Irrigation,
+            PestCount = _pestCount,
+            WeedCount = _weedCount,
         };
 
-        for (int i = 0; i < points.Length; i++)
-            Gizmos.DrawLine(points[i], points[(i + 1) % points.Length]);
+        if (_directory == null) GetDataDirectory();
+
+        if (!Directory.Exists(_directory))
+        {
+            Debug.LogError("Directory not found: 'Persistense'");
+            _isLoading = false;
+            yield break;
+        }
+
+        if (_file == null) _file = Directory.GetFiles(_directory, FarmManager.Instance.FILE_NAME)[0];
+
+        if (_file == null || !File.Exists(_file))
+        {
+            Debug.LogError("File not found: FarmingData");
+            _isLoading = false;
+            yield break;
+        }
+
+        // Write
+        using FileStream fs = new(_file, FileMode.Append, FileAccess.Write);
+        using BinaryWriter writer = new(fs);
+
+        PlotData.WritePlotData(writer, data);
+
+        _isLoading = false;
     }
 
-    private void Gizmos_DrawCrops()
-    {
-        foreach (Vector3 position in _cropPositions)
-            Gizmos.DrawLine(position + (Vector3.forward * -1), position + (Vector3.forward * 1));
-    }
     #endregion
 }
