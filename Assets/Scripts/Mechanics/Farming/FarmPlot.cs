@@ -21,6 +21,7 @@ public class FarmPlot : MonoBehaviour
     public int Yield { private set; get; } = 0;
 
     private Player _player;
+    private FarmingUIPanel _plotUIPanel;
 
     // Actions
     public Action OnStateChanged;
@@ -60,11 +61,6 @@ public class FarmPlot : MonoBehaviour
         Price = _price;
     }
 
-    private void OnEnable()
-    {
-        if (CurrentState == PlotStates.None && _player != null) StartCoroutine(DetermineState());
-    }
-
     private void Start()
     {
         _player = FindFirstObjectByType<Player>();
@@ -74,18 +70,13 @@ public class FarmPlot : MonoBehaviour
 
     private void Update()
     {
-        if (TimeLeft > 0) TimeLeft -= Time.deltaTime;
-        if (TimeLeft < _totalGrowTime * _nextPhasePercent) SetPlantScales(1 - _nextPhasePercent);
-        if (TimeLeft <= 0 && CurrentState != PlotStates.Waiting) SetCurrentState(PlotStates.Waiting);
-    }
-
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.CompareTag("Player"))
+        if (TimeLeft > 0)
         {
-            _inRange = true;
-            OnInRangeChanged?.Invoke(_inRange);
+            TimeLeft -= Time.deltaTime;
+            _plotUIPanel?.UpdatePanel_Growing(GetCompletionPercent(), Irrigation, Condition);
         }
+        if (TimeLeft < _totalGrowTime * _nextPhasePercent) SetPlantScales(1 - _nextPhasePercent);
+        if (TimeLeft <= 0 && CurrentState == PlotStates.Growing) SetCurrentState(PlotStates.Waiting);
     }
 
     private IEnumerator DetermineState()
@@ -96,13 +87,15 @@ public class FarmPlot : MonoBehaviour
         if (!IsPurchased) state = PlotStates.Unpurchased;
         if (IsPurchased) state = PlotStates.Purchased;
         if (TimeLeft > 0) state = PlotStates.Growing;
-        if (TimeLeft <= 0 && _nextPhasePercent == 0) state = PlotStates.Waiting;
+        if (TimeLeft < 0) state = PlotStates.Waiting;
 
-        if (state != CurrentState) SetCurrentState(state);
+        SetCurrentState(state);
     }
 
     private void SetCurrentState(PlotStates state)
     {
+        if (CurrentState == state) return;
+
         UnassignInputs();
 
         CurrentState = state;
@@ -120,27 +113,26 @@ public class FarmPlot : MonoBehaviour
             case PlotStates.Growing:
                 PlantCrops();
                 DetermineNextPhasePercent();
-                SetPlantScales(_nextPhasePercent);
+                SetPlantScales(1 - _nextPhasePercent);
+                break;
+
+            case PlotStates.Waiting:
+                PlantCrops();
+                SetPlantScales(1);
                 break;
 
             default: break;
         }
 
+        if (CurrentState == PlotStates.Growing)
+        {
+            _plotUIPanel?.UpdatePanel_Growing(GetCompletionPercent(), Irrigation, Condition);
+        }
+        else _plotUIPanel?.UpdatePanel(CurrentState);
+
         OnStateChanged?.Invoke();
 
         AssignInputs();
-    }
-
-    private void DetermineCropAmount()
-    {
-        Yield = _wheatGroup.GetCount();
-
-        bool validationFailed = false;
-
-        validationFailed = _secondGroup.GetCount() != Yield;
-        validationFailed = _thirdGroup.GetCount() != Yield;
-
-        if (validationFailed) Debug.LogWarning($"Crop amount inconsistency detected in plot {_plotID}");
     }
 
     private void PurchaseActionPerformed()
@@ -219,6 +211,8 @@ public class FarmPlot : MonoBehaviour
 
     private void SetPlantScales(float scale)
     {
+        scale = scale == 0 ? 0.1f : scale;
+
         switch (CurrentCrop)
         {
             case CropTypes.Wheat:
@@ -239,6 +233,27 @@ public class FarmPlot : MonoBehaviour
         _nextPhasePercent = Mathf.Clamp01(_nextPhasePercent -= PHASE_GAP);
     }
 
+    #region Helpers
+    private void OnEnable()
+    {
+        if (CurrentState == PlotStates.None && _player != null) StartCoroutine(DetermineState());
+    }
+
+    private void OnDisable()
+    {
+        UnassignInputs();
+        CurrentState = PlotStates.None;
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            _inRange = true;
+            OnInRangeChanged?.Invoke(_inRange);
+        }
+    }
+
     private void OnTriggerExit(Collider other)
     {
         if (other.CompareTag("Player"))
@@ -248,13 +263,6 @@ public class FarmPlot : MonoBehaviour
         }
     }
 
-    private void OnDisable()
-    {
-        UnassignInputs();
-        CurrentState = PlotStates.None;
-    }
-
-    #region Helpers
     private void AssignInputs()
     {
         switch (CurrentState)
@@ -291,6 +299,8 @@ public class FarmPlot : MonoBehaviour
         }
     }
 
+    public void AssignUIPanel(FarmingUIPanel panel) { _plotUIPanel = panel; }
+
     private void DetermineNextPhasePercent()
     {
         float num = 0;
@@ -299,6 +309,23 @@ public class FarmPlot : MonoBehaviour
             num += PHASE_GAP;
         }
         _nextPhasePercent = num;
+    }
+
+    private void DetermineCropAmount()
+    {
+        Yield = _wheatGroup.GetCount();
+
+        bool validationFailed = false;
+
+        validationFailed = _secondGroup.GetCount() != Yield;
+        validationFailed = _thirdGroup.GetCount() != Yield;
+
+        if (validationFailed) Debug.LogWarning($"Crop amount inconsistency detected in plot {_plotID}");
+    }
+
+    private float GetCompletionPercent()
+    {
+        return Mathf.Round((1 - (TimeLeft / _totalGrowTime)) * 100);
     }
     #endregion
 

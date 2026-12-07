@@ -97,7 +97,8 @@ public class FarmManager : MonoBehaviour
 
             panelsCreated++;
             yield return new WaitUntil(() => plot.Yield != 0);
-            panelScript.InitializePanel(panelsCreated, plot.Name, plot.Yield);
+            panelScript.InitializePanel(panelsCreated, plot.Name, plot.Price, plot.Yield);
+            plot.AssignUIPanel(panelScript);
         }
     }
 

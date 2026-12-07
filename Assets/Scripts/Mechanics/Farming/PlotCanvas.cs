@@ -18,11 +18,8 @@ public class PlotCanvas : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _seedText;
     [SerializeField] private GameObject _noSeedsText;
 
-    [Header("Growing State")]
-    [SerializeField] private GameObject _growingStaticObjects;
-
-    [Header("Waiting State")]
-    [SerializeField] private GameObject _waitingStaticObjects;
+    // [Header("Waiting State")]
+    // [SerializeField] private GameObject _waitingStaticObjects;
 
     private FarmPlot _parentPlot;
     private float _messageDuration = 2f;
@@ -147,15 +144,11 @@ public class PlotCanvas : MonoBehaviour
         _purchasedStaticObjects.SetActive(false);
         _fruitSprite.gameObject.SetActive(false);
         _seedText.gameObject.SetActive(false);
-
-        _growingStaticObjects.SetActive(true);
     }
 
     private void EnterWaitingState()
     {
-        _growingStaticObjects.SetActive(false);
-
-        _waitingStaticObjects.SetActive(true);
+        // _waitingStaticObjects.SetActive(true);
     }
 
     private void RemoveListeners()
