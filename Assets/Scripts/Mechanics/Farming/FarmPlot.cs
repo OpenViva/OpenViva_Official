@@ -72,8 +72,7 @@ public class FarmPlot : MonoBehaviour
     {
         if (TimeLeft > 0)
         {
-            TimeLeft -= Time.deltaTime;
-            _plotUIPanel?.UpdatePanel_Growing(GetCompletionPercent(), Irrigation, Condition);
+            UpdatePlot();
         }
         if (TimeLeft < _totalGrowTime * _nextPhasePercent) SetPlantScales(1 - _nextPhasePercent);
         if (TimeLeft <= 0 && CurrentState == PlotStates.Growing) SetCurrentState(PlotStates.Waiting);
@@ -233,6 +232,15 @@ public class FarmPlot : MonoBehaviour
         _nextPhasePercent = Mathf.Clamp01(_nextPhasePercent -= PHASE_GAP);
     }
 
+    private void UpdatePlot()
+    {
+        TimeLeft -= Time.deltaTime;
+
+
+
+        _plotUIPanel?.UpdatePanel_Growing(GetCompletionPercent(), Irrigation, Condition);
+    }
+
     #region Helpers
     private void OnEnable()
     {
@@ -299,7 +307,7 @@ public class FarmPlot : MonoBehaviour
         }
     }
 
-    public void AssignUIPanel(FarmingUIPanel panel) { _plotUIPanel = panel; }
+    public void AssignUIPanel(FarmingUIPanel panel) => _plotUIPanel = panel;
 
     private void DetermineNextPhasePercent()
     {
@@ -326,6 +334,11 @@ public class FarmPlot : MonoBehaviour
     private float GetCompletionPercent()
     {
         return Mathf.Round((1 - (TimeLeft / _totalGrowTime)) * 100);
+    }
+
+    public void Irrigate()
+    {
+        if (Irrigation < 100 && CurrentState == PlotStates.Growing) Irrigation += 5f / Yield;
     }
     #endregion
 
