@@ -50,7 +50,14 @@ public class FarmPlot : MonoBehaviour
     private bool _inRange = false;
     private float _totalGrowTime = 0f;
     private float _nextPhasePercent = 1f;
+    private float _multiplier = 1f;
+
+    // Constants
     private const float PHASE_GAP = 0.25f;
+    private const float MULTIPLIER_MIN = 0.5f;
+    private const float MULTIPLIER_MAX = 1.5f;
+    private const float IRRIGATION_RATE = 5f;
+    private const float EVAPORATION_RATE = 0.02f;
 
     // Development
     private int _temp_playerFunds = 999999999/*0*/;
@@ -70,10 +77,9 @@ public class FarmPlot : MonoBehaviour
 
     private void Update()
     {
-        if (TimeLeft > 0)
-        {
-            UpdatePlot();
-        }
+        UpdatePlot();
+
+        if (TimeLeft > 0) TimeLeft -= Time.deltaTime * _multiplier;
         if (TimeLeft < _totalGrowTime * _nextPhasePercent) SetPlantScales(1 - _nextPhasePercent);
         if (TimeLeft <= 0 && CurrentState == PlotStates.Growing) SetCurrentState(PlotStates.Waiting);
     }
@@ -132,6 +138,8 @@ public class FarmPlot : MonoBehaviour
         OnStateChanged?.Invoke();
 
         AssignInputs();
+
+        Debug.Log($"Plot state set to '{CurrentState}'");
     }
 
     private void PurchaseActionPerformed()
@@ -234,11 +242,13 @@ public class FarmPlot : MonoBehaviour
 
     private void UpdatePlot()
     {
-        TimeLeft -= Time.deltaTime;
+        _multiplier = 100 + (Irrigation * 0.5f);
+        _multiplier /= 100;
+        _multiplier = Mathf.Clamp(_multiplier, MULTIPLIER_MIN, MULTIPLIER_MAX);
 
+        if (Irrigation > 0) Irrigation -= Time.deltaTime * EVAPORATION_RATE;
 
-
-        _plotUIPanel?.UpdatePanel_Growing(GetCompletionPercent(), Irrigation, Condition);
+        if (CurrentState == PlotStates.Growing) _plotUIPanel?.UpdatePanel_Growing(GetCompletionPercent(), Irrigation, Condition);
     }
 
     #region Helpers
@@ -338,7 +348,7 @@ public class FarmPlot : MonoBehaviour
 
     public void Irrigate()
     {
-        if (Irrigation < 100 && CurrentState == PlotStates.Growing) Irrigation += 5f / Yield;
+        if (Irrigation < 100) Irrigation += IRRIGATION_RATE / Yield;
     }
     #endregion
 
