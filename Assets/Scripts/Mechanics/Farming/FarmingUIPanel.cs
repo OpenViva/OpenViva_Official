@@ -36,6 +36,8 @@ public class FarmingUIPanel : MonoBehaviour
         _yieldValue.SetText(yield.ToString());
         _seedsValue.SetText((yield / FarmManager.Instance.CropsPerSeed).ToString());
 
+        _conditionSlider.maxValue = yield * 10;
+
         _currentState = PlotData.PlotStates.None;
     }
 
@@ -183,6 +185,6 @@ public class FarmingUIPanel : MonoBehaviour
         _irrigationSlider.value = irrigation;
         _irrigationValue.SetText($"{irrigation:0}%");
         _conditionSlider.value = condition;
-        _conditionValue.SetText($"{condition:0}%");
+        _conditionValue.SetText($"{condition:0}");
     }
 }

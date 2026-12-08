@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using static PlotData;
@@ -7,13 +8,14 @@ using static PlotData;
 public class FarmPlot : MonoBehaviour
 {
     // Initialization
+    [Header("Setup")]
     [SerializeField] private string _name = "Small Plot";
     [SerializeField] private int _price = 100;
 
-    [Header("Plant Groups")]
-    [SerializeField] private PlantGroup _wheatGroup;
-    [SerializeField] private PlantGroup _secondGroup;
-    [SerializeField] private PlantGroup _thirdGroup;
+    [Header("Crop Groups")]
+    [SerializeField] private CropGroup _wheatGroup;
+    [SerializeField] private CropGroup _secondGroup;
+    [SerializeField] private CropGroup _thirdGroup;
 
     public PlotStates CurrentState { private set; get; } = PlotStates.None;
     public string Name { private set; get; }
@@ -36,10 +38,11 @@ public class FarmPlot : MonoBehaviour
     public bool IsPurchased { private set; get; } = false;
     public CropTypes CurrentCrop { private set; get; } = CropTypes.None;
     public float TimeLeft { private set; get; } = 0;
-    public float Condition { private set; get; } = 100;
+    public int Condition { private set; get; } = 10;
     public float Irrigation { private set; get; } = 0;
-    private int _pestCount = 0;
-    private int _weedCount = 0;
+    public int PestCount = 0;
+    private float _pestTimer = 0;
+    public int WeedCount = 0;
 
     private string _directory;
     private string _file;
@@ -51,6 +54,7 @@ public class FarmPlot : MonoBehaviour
     private float _totalGrowTime = 0f;
     private float _nextPhasePercent = 1f;
     private float _multiplier = 1f;
+    private List<Vector3> _pestPositions = new();
 
     // Constants
     private const float PHASE_GAP = 0.25f;
@@ -58,6 +62,7 @@ public class FarmPlot : MonoBehaviour
     private const float MULTIPLIER_MAX = 1.5f;
     private const float IRRIGATION_RATE = 5f;
     private const float EVAPORATION_RATE = 0.02f;
+    private const float PEST_SPAWN_SPACING = 388800/60/6;
 
     // Development
     private int _temp_playerFunds = 999999999/*0*/;
@@ -78,10 +83,6 @@ public class FarmPlot : MonoBehaviour
     private void Update()
     {
         UpdatePlot();
-
-        if (TimeLeft > 0) TimeLeft -= Time.deltaTime * _multiplier;
-        if (TimeLeft < _totalGrowTime * _nextPhasePercent) SetPlantScales(1 - _nextPhasePercent);
-        if (TimeLeft <= 0 && CurrentState == PlotStates.Growing) SetCurrentState(PlotStates.Waiting);
     }
 
     private IEnumerator DetermineState()
@@ -119,6 +120,7 @@ public class FarmPlot : MonoBehaviour
                 PlantCrops();
                 DetermineNextPhasePercent();
                 SetPlantScales(1 - _nextPhasePercent);
+                SpawnPests();
                 break;
 
             case PlotStates.Waiting:
@@ -187,6 +189,7 @@ public class FarmPlot : MonoBehaviour
             TimeLeft = _totalGrowTime;
             _nextPhasePercent = 1f;
             SetPlantScales(0.1f);
+            DeterminePestTimer();
         }
     }
 
@@ -248,7 +251,43 @@ public class FarmPlot : MonoBehaviour
 
         if (Irrigation > 0) Irrigation -= Time.deltaTime * EVAPORATION_RATE;
 
-        if (CurrentState == PlotStates.Growing) _plotUIPanel?.UpdatePanel_Growing(GetCompletionPercent(), Irrigation, Condition);
+        if (CurrentState == PlotStates.Growing)
+        {
+            _plotUIPanel?.UpdatePanel_Growing(GetCompletionPercent(), Irrigation, Condition);
+
+            if (TimeLeft > 0) TimeLeft -= Time.deltaTime * _multiplier;
+            if (TimeLeft < _totalGrowTime * _nextPhasePercent) SetPlantScales(1 - _nextPhasePercent);
+            if (TimeLeft <= 0 && CurrentState == PlotStates.Growing) SetCurrentState(PlotStates.Waiting);
+
+            if (_pestTimer > 0) _pestTimer -= Time.deltaTime;
+            if (_pestTimer <= 0) SpawnPest();
+        }
+    }
+
+    private void SpawnPest()
+    {
+        CropGroup currentCropGroup = DetermineCurrentCropGroup();
+
+        if (PestCount >= currentCropGroup.GetCount()) return;
+
+        Vector3 position = currentCropGroup.GetRandomCropPosition();
+
+        int maxTries = currentCropGroup.GetCount() - _pestPositions.Count;
+        int tries = 0;
+        while (_pestPositions.Contains(position) && tries < maxTries)
+        {
+            position = currentCropGroup.GetRandomCropPosition();
+            tries++;
+        }
+        if (_pestPositions.Contains(position)) return;
+        _pestPositions.Add(position);
+
+        Instantiate(FarmManager.Instance.PestPrefab, position, Quaternion.identity)
+            .GetComponent<PlotPest>()
+            .SetFarmPlot(this);
+
+        PestCount++;
+        DeterminePestTimer();
     }
 
     #region Helpers
@@ -338,6 +377,8 @@ public class FarmPlot : MonoBehaviour
         validationFailed = _secondGroup.GetCount() != Yield;
         validationFailed = _thirdGroup.GetCount() != Yield;
 
+        Condition = 10 * Yield;
+
         if (validationFailed) Debug.LogWarning($"Crop amount inconsistency detected in plot {_plotID}");
     }
 
@@ -350,6 +391,47 @@ public class FarmPlot : MonoBehaviour
     {
         if (Irrigation < 100) Irrigation += IRRIGATION_RATE / Yield;
     }
+
+    private void DeterminePestTimer() => _pestTimer = (1 + UnityEngine.Random.value) * PEST_SPAWN_SPACING / DetermineCurrentCropGroup().GetCount();
+
+    private CropGroup DetermineCurrentCropGroup()
+    {
+        return CurrentCrop switch
+        {
+            CropTypes.Wheat => _wheatGroup,
+            CropTypes.Second => _secondGroup,
+            CropTypes.Third => _thirdGroup,
+            _ => null
+        };
+    }
+
+    private void SpawnPests()
+    {
+        CropGroup currentCropGroup = DetermineCurrentCropGroup();
+
+        if (PestCount > currentCropGroup.GetCount()) return;
+
+        for (int i = 0; i < PestCount; i++)
+        {
+            Vector3 position = currentCropGroup.GetRandomCropPosition();
+
+            int maxTries = currentCropGroup.GetCount() - _pestPositions.Count;
+            int tries = 0;
+            while (_pestPositions.Contains(position) && tries < maxTries)
+            {
+                position = currentCropGroup.GetRandomCropPosition();
+                tries++;
+            }
+            if (_pestPositions.Contains(position)) return;
+            _pestPositions.Add(position);
+
+            Instantiate(FarmManager.Instance.PestPrefab, position, Quaternion.identity)
+            .GetComponent<PlotPest>()
+            .SetFarmPlot(this);
+        }
+    }
+
+    public void DamagePlot(int damage) => Condition -= damage;
     #endregion
 
     #region Persistence
@@ -406,8 +488,9 @@ public class FarmPlot : MonoBehaviour
                 TimeLeft = plot.TimeLeft;
                 Condition = plot.Condition;
                 Irrigation = plot.Irrigation;
-                _pestCount = plot.PestCount;
-                _weedCount = plot.WeedCount;
+                PestCount = plot.PestCount;
+                _pestTimer = plot.PestTimer;
+                WeedCount = plot.WeedCount;
             }
         }
 
@@ -431,8 +514,9 @@ public class FarmPlot : MonoBehaviour
             TimeLeft = this.TimeLeft,
             Condition = this.Condition,
             Irrigation = this.Irrigation,
-            PestCount = _pestCount,
-            WeedCount = _weedCount,
+            PestCount = this.PestCount,
+            PestTimer = _pestTimer,
+            WeedCount = this.WeedCount,
         };
 
         if (_directory == null) GetDataDirectory();

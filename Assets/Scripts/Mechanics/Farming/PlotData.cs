@@ -28,9 +28,10 @@ public static class PlotData
         public bool IsPurchased;
         public CropTypes CurrentCrop;
         public float TimeLeft;
-        public float Condition;
+        public int Condition;
         public float Irrigation;
         public int PestCount;
+        public float PestTimer;
         public int WeedCount;
     }
 

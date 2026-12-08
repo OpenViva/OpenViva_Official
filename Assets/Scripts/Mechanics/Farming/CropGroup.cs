@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PlantGroup : MonoBehaviour
+public class CropGroup : MonoBehaviour
 {
     [SerializeField] private List<GameObject> _list;
 
@@ -17,4 +17,10 @@ public class PlantGroup : MonoBehaviour
     {
         return _list.Count;
     }
+
+    public Vector3 GetRandomCropPosition()
+    {
+        int index = Random.Range(0, _list.Count);
+        return _list[index].transform.position;
+    }    
 }
