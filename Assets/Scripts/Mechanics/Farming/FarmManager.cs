@@ -12,8 +12,6 @@ public class FarmManager : MonoBehaviour
     public readonly string DIRECTORY_PATH = "Assets/Personal/Persistence";
     public readonly string FILE_NAME = "Temp_FarmingData.txt";
 
-    public int CropsPerSeed { private set; get; } = 4;
-
     [Header("Inventory")]
     public int WheatSeeds = 0;
     public int SecondSeeds = 0;
@@ -29,9 +27,11 @@ public class FarmManager : MonoBehaviour
 
     private List<FarmPlot> _farmPlots;
 
+    public int CROPS_PER_SEED { private set; get; } = 4;
     public float WHEAT_GROW_TIME { private set; get; } = 9000f;
     public float SECOND_GROW_TIME { private set; get; } = 7200f;
     public float THIRD_GROW_TIME { private set; get; } = 12000f;
+    public int CROPS_PER_PEST { private set; get; } = 4;
 
     [Header("Public Prefabs")]
     public GameObject PestPrefab;

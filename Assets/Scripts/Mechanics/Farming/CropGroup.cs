@@ -17,10 +17,4 @@ public class CropGroup : MonoBehaviour
     {
         return _list.Count;
     }
-
-    public Vector3 GetRandomCropPosition()
-    {
-        int index = Random.Range(0, _list.Count);
-        return _list[index].transform.position;
-    }    
 }

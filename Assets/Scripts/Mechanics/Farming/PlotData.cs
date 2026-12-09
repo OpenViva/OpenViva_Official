@@ -33,6 +33,7 @@ public static class PlotData
         public int PestCount;
         public float PestTimer;
         public int WeedCount;
+        public float WeedTimer;
     }
 
     public static void WritePlotData(BinaryWriter writer, Plot plot)

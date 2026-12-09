@@ -34,7 +34,7 @@ public class FarmingUIPanel : MonoBehaviour
         _plotName.SetText(name);
         _priceText.SetText($"{price} Taill");
         _yieldValue.SetText(yield.ToString());
-        _seedsValue.SetText((yield / FarmManager.Instance.CropsPerSeed).ToString());
+        _seedsValue.SetText((yield / FarmManager.Instance.CROPS_PER_SEED).ToString());
 
         _conditionSlider.maxValue = yield * 10;
 

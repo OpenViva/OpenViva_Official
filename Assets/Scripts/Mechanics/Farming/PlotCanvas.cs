@@ -119,7 +119,7 @@ public class PlotCanvas : MonoBehaviour
         };
 
         _seedText.SetText(seedsHeld.ToString());
-        if (seedsHeld < _parentPlot.Yield / FarmManager.Instance.CropsPerSeed) _seedText.color = Color.red;
+        if (seedsHeld < _parentPlot.Yield / FarmManager.Instance.CROPS_PER_SEED) _seedText.color = Color.red;
         else _seedText.color = Color.white;
     }
 
