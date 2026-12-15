@@ -3,13 +3,16 @@ using System.Collections.Generic;
 
 public class CropGroup : MonoBehaviour
 {
-    [SerializeField][Min(0.01f)] private float _groupArea = 7.5f; // The area this group occupies
+    [SerializeField][Min(0.01f)] private float _groupArea = 7.5f;   // The area this group occupies
     [SerializeField][Min(0.01f)] private float _cropSpacing = 1.5f; // The space between crop spaces
-    [SerializeField] private GameObject _cropSpacePrefab;
+    [SerializeField] private GameObject _cropSpacePrefab;           // GameObject that allows player to plants seeds
+
+    private List<Vector3> _cropPositions = new();   // Positons of crop spaces
 
     private void Awake()
     {
         GenerateGrid();
+        PlaceCropSpaces(); // Later: move so that it's only called when group is unlocked
     }
 
     // Determine locations of crop spaces for planting
@@ -23,7 +26,7 @@ public class CropGroup : MonoBehaviour
         }
 
         // Store list of positons. A crop space will be instantiated at each
-        List<Vector3> positions = new();
+        _cropPositions = new();
         Vector3 current = new(-_cropSpacing, -_cropSpacing);
 
         // Determine positions
@@ -32,30 +35,32 @@ public class CropGroup : MonoBehaviour
             while (current.y > -_groupArea)
             {
                 // Groups shouldn't have > 64 crops for design reasons.
-                if (_gizmo_cropPositions.Count > MAX_CROPS)
+                if (_cropPositions.Count > MAX_CROPS)
                 {
                     Debug.LogWarning("This crop group has an excessive amount of crops.");
                     return;
                 }
 
-                positions.Add(current);
+                _cropPositions.Add(current);
                 current.y -= _cropSpacing;
             }
             current.y = -_cropSpacing;
             current.x -= _cropSpacing;
         }
-
-        _gizmo_cropPositions = positions;
     }
 
     private void PlaceCropSpaces()
     {
-
+        foreach (Vector3 position in _cropPositions)
+        {
+            Transform crop = Instantiate(_cropSpacePrefab).transform;
+            crop.SetParent(transform);
+            crop.SetLocalPositionAndRotation(position, Quaternion.identity);
+        }
     }
 
     #region Development
     private int MAX_CROPS = 64;
-    [SerializeField] private List<Vector3> _gizmo_cropPositions = new();
 
     // Draw preview of where crops will be placed in the group.
     private void OnDrawGizmosSelected()
@@ -79,7 +84,7 @@ public class CropGroup : MonoBehaviour
         GenerateGrid(); // Get crop positions and amount
 
         // Prevent editor crash
-        if (_gizmo_cropPositions.Count > MAX_CROPS)
+        if (_cropPositions.Count > MAX_CROPS)
         {
             Gizmos.color = Color.red;
             Gizmos_DrawArea();
@@ -104,9 +109,10 @@ public class CropGroup : MonoBehaviour
             Gizmos.DrawLine(points[i], points[(i + 1) % points.Length]);
     }
 
+    // Draw lines where crop spaces will be placed
     private void Gizmos_DrawCropPositions()
     {
-        foreach (Vector3 position in _gizmo_cropPositions)
+        foreach (Vector3 position in _cropPositions)
             Gizmos.DrawLine(position + -Vector3.forward, position + Vector3.forward);
     }
     #endregion
