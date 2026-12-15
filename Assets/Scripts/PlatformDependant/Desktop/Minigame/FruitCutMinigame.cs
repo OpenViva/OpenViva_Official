@@ -1,5 +1,4 @@
 using MinigameUIController;
-using nTools.PrefabPainter;
 using System;
 using System.Collections;
 using UnityEngine;
@@ -312,12 +311,12 @@ public class FruitCutMinigame : MonoBehaviour
                 cropScript.gameObject.name = _cantaloupeCrop.gameObject.name;
                 break;
         }
-        cropScript.ShouldGrow = false;
+        // cropScript.ShouldGrow = false;
         cropScript.gameObject.transform.localScale = Vector3.one;
-        cropScript.SetIsActive(false, freeHand);
+        // cropScript.SetIsActive(false, freeHand);
 
-        if (freeHand == 1) { _otherObjectGrabScriptL = cropScript; }
-        else {  _otherObjectGrabScriptR = cropScript; }
+        // if (freeHand == 1) { _otherObjectGrabScriptL = cropScript; }
+        // else {  _otherObjectGrabScriptR = cropScript; }
 
         CuttingBoard.Instance.EnableFirstObject(_selectedFruit);
         ResetMinigame(context);
