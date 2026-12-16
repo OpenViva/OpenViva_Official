@@ -49,6 +49,7 @@ public class CropGroup : MonoBehaviour
         }
     }
 
+    // Place spaces for seeds to be planted in
     private void PlaceCropSpaces()
     {
         foreach (Vector3 position in _cropPositions)
