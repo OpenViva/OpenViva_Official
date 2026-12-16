@@ -3,10 +3,12 @@ using System.Collections.Generic;
 
 public class CropGroup : MonoBehaviour
 {
+    // Serialized
     [SerializeField][Min(0.01f)] private float _groupArea = 7.5f;   // The area this group occupies
     [SerializeField][Min(0.01f)] private float _cropSpacing = 1.5f; // The space between crop spaces
     [SerializeField] private GameObject _cropSpacePrefab;           // GameObject that allows player to plants seeds
 
+    // Private
     private List<Vector3> _cropPositions = new();   // Positons of crop spaces
 
     private void Awake()
