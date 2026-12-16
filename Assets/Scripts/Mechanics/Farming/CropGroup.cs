@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+// This class manages a group of crops (farm plot)
 public class CropGroup : MonoBehaviour
 {
     // Serialized

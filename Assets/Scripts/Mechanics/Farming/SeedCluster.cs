@@ -1,13 +1,14 @@
 using UnityEngine;
 using Viva.Interaction;
 
+// An item containing multiple seeds that the player can plant
 public class SeedCluster : MonoBehaviour, IItemInteractable
 {
     // Serialized
     [Header("Setup")]
+    [SerializeField] private Seed _seedData;            // This pack's seed information
     [SerializeField] private GameObject _seedPrefab;    // Simple seed visual
     [SerializeField] private int _seedCount = 10;       // Amount of seeds in this cluster
-    [SerializeField] private float _palmSize = 0.05f;   // Seeds will be spawned within the player's palm
 
     [Header("Visuals")]
     [SerializeField] private GameObject _seedParent;    // GameObject under which seeds will be placed
@@ -17,6 +18,7 @@ public class SeedCluster : MonoBehaviour, IItemInteractable
     public InteractionType CurrentType { get; private set; } = InteractionType.Grab;
 
     // Private
+    private float _palmSize = 0.05f;   // Seeds will be spawned within the player's palm
     private bool _isHeld = false;   // Is this cluster being held?
     private Rigidbody _rb;          // This object's Rigidbody component
 
