@@ -13,7 +13,7 @@ public class Seed : ScriptableObject
     public SeedType Type;
 
     public float TimeToMaturity;    // How long it takes for this seed to grow
-    // public int Durability;          // TBC - How many times it can be bitten by a pest
-    // public int PestFavoribility;    // TBC - How likely it is to attract a pest
+    // public int Durability;       // TBC - How many times it can be bitten by a pest
+    // public int PestFavoribility; // TBC - How likely it is to attract a pest
     public GameObject CropPrefab;   // The seed's plant GameObject
 }

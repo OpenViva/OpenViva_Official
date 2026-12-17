@@ -4,6 +4,8 @@ using System.Collections.Generic;
 // This class manages a group of crops (farm plot)
 public class CropGroup : MonoBehaviour
 {
+    // FIELDS
+
     // Serialized
     [SerializeField][Min(0.01f)] private float _groupArea = 7.5f;   // The area this group occupies
     [SerializeField][Min(0.01f)] private float _cropSpacing = 1.5f; // The space between crop spaces
@@ -11,6 +13,8 @@ public class CropGroup : MonoBehaviour
 
     // Private
     private List<Vector3> _cropPositions = new();   // Positons of crop spaces
+
+    // PROPERTIES
 
     private void Awake()
     {

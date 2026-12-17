@@ -4,6 +4,8 @@ using Viva.Interaction;
 // An item containing multiple seeds that the player can plant
 public class SeedCluster : MonoBehaviour, IItemInteractable
 {
+    // FIELDS
+
     // Serialized
     [Header("Setup")]
     [SerializeField] private Seed _seedData;            // This pack's seed information
@@ -24,6 +26,8 @@ public class SeedCluster : MonoBehaviour, IItemInteractable
 
     // Constant
     private const string DEFAULT_LAYER = "Default";
+
+    // PROPERTIES
 
     private void Awake()
     {
