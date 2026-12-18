@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1a20f4313e1b734a8275264db726e5f, type: 3}
+  m_Name: T_Workaholic
+  m_EditorClassIdentifier: Assembly-CSharp::Viva.CharacterFramework.TraitSO
+  traitId: t_workaholic
+  displayName: Workaholic
+  description: 
+  conflictingTraits: []
+  needModifiers:
+  - need: 1
+    decayChangePercent: -10
+    requiredConditions: 1
+  statModifiers:
+  - stat: 1
+    changePercent: 10
+    requiredConditions: 1
+  globalGainChangePercent: 0
+  globalLossChangePercent: 0
+  interactionModifiers:
+  - interaction: 11
+    gainChangePercent: 4
+    lossChangePercent: 0
