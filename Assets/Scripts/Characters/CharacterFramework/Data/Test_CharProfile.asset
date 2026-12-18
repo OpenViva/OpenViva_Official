@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3516e6fda8b372c4a8e9ce9ceb70ef21, type: 3}
+  m_Name: Test_CharProfile
+  m_EditorClassIdentifier: Assembly-CSharp::Viva.CharacterFramework.CharacterProfileSO
+  characterId: 909a0cde20304301a9badcc8c8818568
+  displayName: Erin
+  bio: 
+  portrait: {fileID: 0}
+  needs:
+  - need: 0
+    startValue: 80
+    decayPerMinute: 1
+    criticalThreshold: 15
+  - need: 1
+    startValue: 80
+    decayPerMinute: 0.8
+    criticalThreshold: 15
+  - need: 2
+    startValue: 60
+    decayPerMinute: 0.6
+    criticalThreshold: 15
+  - need: 3
+    startValue: 70
+    decayPerMinute: 0.4
+    criticalThreshold: 15
+  guaranteedTraits: []
+  generateProceduralPersonality: 1
+  generationSettings: {fileID: 11400000, guid: 89602d71e4cbf014fa62bd259a852f9f, type: 2}
+  favoriteFoodIds: []
+  dislikedFoodIds: []
+  dislikedActivityIds: []
+  startingAffinity: 0
+  neglectAffinityLossPerMinute: 1
+  interactionSet:
+  - {fileID: 11400000, guid: d3219a0a2b39b7849afacf77b0377620, type: 2}
+  - {fileID: 11400000, guid: 0e8caa3f6894efa4cb6d3402b98cfc9a, type: 2}
+  - {fileID: 11400000, guid: 7b0c0345ae63d6740a094b4cee99fbe1, type: 2}
+  - {fileID: 11400000, guid: facc17f48367c9f4ab87b4263a6abb6b, type: 2}
+  - {fileID: 11400000, guid: 55fb47b2c2fe08d43bc1a1283e89018d, type: 2}
+  - {fileID: 11400000, guid: dfdf4736cede87c49b2099f6cfad0245, type: 2}
+  - {fileID: 11400000, guid: 74cd713e856733b4b95113c7f667d0bc, type: 2}
+  - {fileID: 11400000, guid: 7c6a14b924d288141aa1e404390e38c4, type: 2}
+  - {fileID: 11400000, guid: ec442bcbbb452ce4e81a21fd28392c6e, type: 2}

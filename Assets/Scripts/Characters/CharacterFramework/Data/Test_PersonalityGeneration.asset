@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c94040c2b18bfc64cabbefde100d5d64, type: 3}
+  m_Name: Test_PersonalityGeneration
+  m_EditorClassIdentifier: Assembly-CSharp::Viva.CharacterFramework.PersonalityGenerationSettingsSO
+  traitPool:
+  - trait: {fileID: 11400000, guid: ffbee5425fbd5994e916aad755add04d, type: 2}
+    weight: 1
+  - trait: {fileID: 11400000, guid: 01c3ec7fa9a5fec4fb7f05b16bf2510a, type: 2}
+    weight: 1
+  - trait: {fileID: 11400000, guid: 5ec18ff8d7df82e4a913049a14a0529b, type: 2}
+    weight: 1
+  minTraits: 1
+  maxTraits: 3
+  archetypeSelection: 0
+  forcedArchetypeIndex: 0
+  foodPool: []
+  minFavoriteFoods: 0
+  maxFavoriteFoods: 3
+  minDislikedFoods: 0
+  maxDislikedFoods: 2
+  activityPool: []
+  minDislikedActivities: 0
+  maxDislikedActivities: 1
+  decayVariancePercent: 15
+  startValueVariance: 10
