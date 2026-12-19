@@ -30,6 +30,8 @@ namespace Viva.Interaction
 
         private void ProcessInteraction(HandSide hand, bool isVRDropButtonPressed = false)
         {
+            IPointerSource pointerSource = detector.GetActivePointer(hand);
+
             // 1. If the hand is holding something, Use it.
             if (heldObjects[hand] != null)
             {
@@ -41,53 +43,54 @@ namespace Viva.Interaction
                 {
                     DropHeldObject(hand);
                 }
-                else if (heldObjects[hand].CurrentType == InteractionType.Use)
+                else
                 {
-                    switch (hand)
+                    Transform handTransform = CheckHandSide(hand);
+                    GameObject worldTarget = detector.PerformCast(pointerSource);
+
+                    // 1. World target can accept this?
+                    if (worldTarget != null && worldTarget.TryGetComponent(out IItemInteractable targetInteractable))
                     {
-                        case HandSide.Any:
-                            heldObjects[hand].ExecuteAction(gameObject, hand, detector.rightHandTransform);
-                            break;
-                        case HandSide.Left:
-                            heldObjects[hand].ExecuteAction(gameObject, hand, detector.leftHandTransform);
-                            break;
-                        case HandSide.Right:
-                            heldObjects[hand].ExecuteAction(gameObject, hand, detector.rightHandTransform);
-                            break;
-                        default:
-                            break;
+                        if (targetInteractable.CanInteractWith(handTransform))
+                        {
+                            if (heldObjects[hand].ExecuteAction(gameObject, hand, handTransform, worldTarget.transform))
+                            {
+                                return;
+                            }
+                        }
+                    }
+
+                    // 2. Can this item interact with the world target?
+                    if (worldTarget != null && heldObjects[hand].CanInteractWith(worldTarget.transform))
+                    {
+                        if (heldObjects[hand].ExecuteAction(gameObject, hand, handTransform, worldTarget.transform))
+                        {
+                            return;
+                        }
+                    }
+
+                    // 3. Use the item itself (default)
+                    if (heldObjects[hand].CurrentType == InteractionType.Use)
+                    {
+                        heldObjects[hand].ExecuteAction(gameObject, hand, handTransform);
                     }
                 }
-                return; // Skip world interaction
+                return;
             }
 
-            // (VR) If hand is empty and drop was pressed, end interaction.
-            if (isVRDropButtonPressed && !Globals.isDesktopMode) { return; }
+            // IF in VR and hand is empty, end interaction
+            if (isVRDropButtonPressed && !Globals.isDesktopMode) return;
 
             // 2. If hand is empty, check the world.
-            IPointerSource pointerSource = detector.GetActivePointer(hand);
             GameObject target = detector.PerformCast(pointerSource);
 
             if (target != null && target.TryGetComponent(out IItemInteractable interactable))
             {
-                bool success = false;
-                switch (hand)
-                {
-                    case HandSide.Any:
-                        success = interactable.ExecuteAction(gameObject, hand, detector.rightHandTransform);
-                        break;
-                    case HandSide.Left:
-                        success = interactable.ExecuteAction(gameObject, hand, detector.leftHandTransform);
-                        break;
-                    case HandSide.Right:
-                        success = interactable.ExecuteAction(gameObject, hand, detector.rightHandTransform);
-                        break;
-                    default:
-                        break;
-                }
+                Transform handTransform = CheckHandSide(hand);
+                bool success = interactable.ExecuteAction(gameObject, hand, handTransform);
 
                 // 3. If the interaction was a Grab and it succeeded, register it to the hand
-                if (success && interactable.CurrentType == InteractionType.Use)
+                if (success && interactable.CurrentType != InteractionType.Interact)
                 {
                     heldObjects[hand] = interactable;
 
@@ -164,6 +167,17 @@ namespace Viva.Interaction
 
             _player.Controls.Viva.VRLeftDrop.performed += context => OnVRLeftDrop();
             _player.Controls.Viva.VRRightDrop.performed += context => OnVRRightDrop();
+        }
+
+        private Transform CheckHandSide(HandSide hand)
+        {
+            return hand switch
+            {
+                HandSide.Any => detector.rightHandTransform,
+                HandSide.Left => detector.leftHandTransform,
+                HandSide.Right => detector.rightHandTransform,
+                _ => detector.rightHandTransform,
+            };
         }
         #endregion
     }

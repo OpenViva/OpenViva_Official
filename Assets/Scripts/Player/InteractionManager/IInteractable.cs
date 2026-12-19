@@ -13,8 +13,10 @@ namespace Viva.Interaction
     {
         InteractionType CurrentType { get; }
 
-        bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform);
+        bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform, Transform targetTransform = null);
 
         void OnDropped(HandSide hand);
+
+        bool CanInteractWith(Transform targetTransform) { return false; }
     }
 }
