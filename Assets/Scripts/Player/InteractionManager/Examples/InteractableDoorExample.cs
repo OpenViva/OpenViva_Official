@@ -7,7 +7,7 @@ public class InteractableDoorExample : MonoBehaviour, IItemInteractable
 
     private bool isOpen = false;
 
-    public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform)
+    public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform, Transform targetTransform = null)
     {
         isOpen = !isOpen;
         Debug.Log($"Door is now {(isOpen ? "Open" : "Closed")}. Triggered by {hand} hand.");
@@ -16,7 +16,5 @@ public class InteractableDoorExample : MonoBehaviour, IItemInteractable
         return true;
     }
 
-    void IItemInteractable.OnDropped(HandSide hand)
-    {
-    }
+    public void OnDropped(HandSide hand) { }
 }

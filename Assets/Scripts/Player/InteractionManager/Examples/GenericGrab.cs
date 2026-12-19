@@ -5,7 +5,7 @@ public class GenericGrab : MonoBehaviour, IItemInteractable
 {
     public InteractionType CurrentType { get; private set; } = InteractionType.Grab;
 
-    public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform)
+    public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform, Transform targetTransform = null)
     {
         if (CurrentType == InteractionType.Grab)
         {

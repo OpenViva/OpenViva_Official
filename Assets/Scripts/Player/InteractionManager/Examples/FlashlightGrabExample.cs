@@ -14,8 +14,9 @@ public class FlashlightGrabExample : MonoBehaviour, IItemInteractable
         _rb = GetComponent<Rigidbody>();
     }
 
-    public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform)
+    public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform, Transform targetTransform = null)
     {
+        // Grab
         if (CurrentType == InteractionType.Grab)
         {
             Debug.Log($"Grabbed Flashlight with {hand} hand.");
@@ -42,24 +43,25 @@ public class FlashlightGrabExample : MonoBehaviour, IItemInteractable
 
             return true;
         }
-        else if (CurrentType == InteractionType.Use)
+
+        if (targetTransform != null)
         {
-            // Hand is already holding it, input triggers this block
-            isLightOn = !isLightOn;
-            if (spotLight != null) spotLight.enabled = isLightOn;
-
-            Debug.Log("Flashlight Toggled!");
-
-            // (VR) Send weak haptics to controllers
-            if (hand == HandSide.Left) 
-                PlayerManager.Instance.VRLeftHaptics.SendHapticImpulse(0.25f, 0.1f);
-            else if (hand == HandSide.Right) 
-                PlayerManager.Instance.VRRightHaptics.SendHapticImpulse(0.25f, 0.1f);
-
-            return true;
+            return false;
         }
 
-        return false;
+        isLightOn = !isLightOn;
+        if (spotLight != null)
+        {
+            spotLight.enabled = isLightOn;
+        }
+        Debug.Log("Flashlight Toggled!");
+
+        if (hand == HandSide.Left)
+            PlayerManager.Instance.VRLeftHaptics.SendHapticImpulse(0.25f, 0.1f);
+        else if (hand == HandSide.Right)
+            PlayerManager.Instance.VRRightHaptics.SendHapticImpulse(0.25f, 0.1f);
+
+        return false; // Item still in hand
     }
 
     public void OnDropped(HandSide hand)

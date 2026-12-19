@@ -12,7 +12,7 @@ public class CharacterInteractable : MonoBehaviour, IItemInteractable
     // Pointer always interacts with characters (never grabs them)
     public InteractionType CurrentType => InteractionType.Interact;
 
-    public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform)
+    public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform, Transform targetTransform = null)
     {
         if (CharacterSelectionManager.Instance != null)
         {
@@ -22,10 +22,7 @@ public class CharacterInteractable : MonoBehaviour, IItemInteractable
         return false;
     }
 
-    public void OnDropped(HandSide hand)
-    {
-
-    }
+    public void OnDropped(HandSide hand) { }
 
     public void SetSelectedVisual(bool isSelected)
     {
