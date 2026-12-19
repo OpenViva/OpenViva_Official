@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using Viva.CharacterFramework;
 
 [RequireComponent(typeof(CharacterAssembler))]
 [RequireComponent(typeof(PhysicsAttacher))]
@@ -11,9 +12,23 @@ public class RagdollSpawner : MonoBehaviour
     [Header("Prefab Settings")]
     [SerializeField] private string tagToGive = "Interactable";
     [SerializeField] private GameObject selectorPrefab;
+
+    [Header("References")]
     [Tooltip("Drag the object named Player that will move")]
     [SerializeField] private Transform playerFollowObject;
+    [SerializeField] private Transform player;
     [SerializeField] private Transform spawnLocation;
+
+    [Header("Setup Mode")]
+    [SerializeField] private bool useFrameworkSetup = false;
+    [SerializeField] private CharacterProfileSO frameworkProfile;
+    [SerializeField] private AffinitySettingsSO frameworkAffinitySettings;
+
+    [Header("Testing (Framework)")]
+    [SerializeField] private bool addTestTools = false;
+    [SerializeField] private Transform frameworkTestPoint;
+    [SerializeField] private Vector3 headpatCenterOffset = Vector3.zero;
+    [SerializeField, Min(0.01f)] private float headpatRadius = 0.11f;
 
     [Header("Animation Settings")]
     [SerializeField] private RuntimeAnimatorController animationControllerName;
@@ -128,6 +143,12 @@ public class RagdollSpawner : MonoBehaviour
 
         GameObject newChar = SpawnCharacter(characterPrefab);
 
+        // New Framework setup
+        if (useFrameworkSetup)
+        {
+            newChar.SetActive(false);
+        }
+
         newChar.layer = LayerMask.NameToLayer(tagToGive);
 
         BoxCollider newCollider = newChar.AddComponent<BoxCollider>();
@@ -175,18 +196,21 @@ public class RagdollSpawner : MonoBehaviour
         agent.autoBraking = false;
         agent.obstacleAvoidanceType = ObstacleAvoidanceType.GoodQualityObstacleAvoidance;
 
-        // 5. Add additional scripts
-        if (!newChar.TryGetComponent(out RagdollController _))
+        // 5. Old additional scripts, skipped in new framework as they interfere
+        if (!useFrameworkSetup)
         {
-            newChar.AddComponent<RagdollController>();
-        }
+            if (!newChar.TryGetComponent(out RagdollController _))
+            {
+                newChar.AddComponent<RagdollController>();
+            }
 
-        if (!newChar.TryGetComponent(out NavAgentController navAgentController))
-        {
-            navAgentController = newChar.AddComponent<NavAgentController>();
+            if (!newChar.TryGetComponent(out NavAgentController navAgentController))
+            {
+                navAgentController = newChar.AddComponent<NavAgentController>();
+            }
+            navAgentController.startingCoords = _startingCoords;
+            navAgentController.target = playerFollowObject;
         }
-        navAgentController.startingCoords = _startingCoords;
-        navAgentController.target = playerFollowObject;
 
         // 6. Enable and set initial state
         ragdoll.enabled = true;
@@ -224,7 +248,76 @@ public class RagdollSpawner : MonoBehaviour
         Outline newOutline = newChar.AddComponent<Outline>();
         newOutline.enabled = false;
 
+        // 9. New Framework setup Components
+        if (useFrameworkSetup)
+        {
+            AddFrameworkComponents(newChar);
+            ConfigureFramework(newChar, importedModel);
+            newChar.SetActive(true);
+        }
+
         Debug.Log($"Ragdoll fully auto-setup on {newChar.name}");
+    }
+
+    private static void AddFrameworkComponents(GameObject character)
+    {
+        // Bridge and touch detection
+        character.AddComponent<CharacterRagdollBridge>();
+        character.AddComponent<BodyPartTouchDetector>();
+
+        // Core components
+        character.AddComponent<PersonalityGenerator>();
+        character.AddComponent<CharacterAffinity>();
+        character.AddComponent<CharacterNeeds>();
+        character.AddComponent<CharacterMood>();
+        character.AddComponent<CharacterBrain>();
+        character.AddComponent<DesktopHugSequence>();
+        character.AddComponent<HeadpatController>();
+
+        // Behaviors
+        character.AddComponent<IdleBehavior>();
+        character.AddComponent<FollowBehavior>();
+        character.AddComponent<MoveToLocationBehavior>();
+        character.AddComponent<SleepBehavior>();
+        character.AddComponent<EatBehavior>();
+        character.AddComponent<WorkBehavior>();
+        character.AddComponent<SocializeBehavior>();
+        character.AddComponent<RebelliousIdleBehavior>();
+    }
+
+    private void ConfigureFramework(GameObject character, CharacterAssembler.CharacterModel model)
+    {
+        if (frameworkProfile == null || frameworkAffinitySettings == null)
+        {
+            Debug.LogError("[Ragdoll Spawner] Framework setup needs both a profile and affinity settings!", this);
+        }
+
+        character.GetComponent<PersonalityGenerator>().Profile = frameworkProfile;
+        character.GetComponent<CharacterAffinity>().Settings = frameworkAffinitySettings;
+
+        CharacterBrain brain = character.GetComponent<CharacterBrain>();
+        brain.DefaultPlayer = player;
+
+        HeadpatController headPat = character.GetComponent<HeadpatController>();
+        GameObject headObject = VivaUtilities.FindGameObjectByPath(character, model.vivaCharacterData.Info.HeadBonePath);
+        headPat.HeadBone = headObject != null ? headObject.transform : null;
+        headPat.HeadCenterOffset = headpatCenterOffset;
+        headPat.FallbackHeadRadius = headpatRadius;
+
+        headPat.HandSource = player != null
+            ? player.GetComponentInChildren<DesktopHeadpatHand>()
+            : null;
+
+        if (headObject == null)
+        {
+            Debug.LogError($"[Ragdoll Spawer] Head bone not found at {model.vivaCharacterData.Info.HeadBonePath} on {character.name}", character);
+        }
+
+        if (addTestTools)
+        {
+            CharacterTestTools tools = character.AddComponent<CharacterTestTools>();
+            tools.TestPoint = frameworkTestPoint;
+        }
     }
 
     private void ReduceAndUpdateThickness(RagdollAnimator2 ragdoll)
