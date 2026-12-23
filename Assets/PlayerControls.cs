@@ -916,6 +916,224 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""isPartOfComposite"": false
                 }
             ]
+        },
+        {
+            ""name"": ""Gestures_Desktop"",
+            ""id"": ""34c011dd-8461-4bb0-a90f-a05696e6a737"",
+            ""actions"": [
+                {
+                    ""name"": ""Action1"",
+                    ""type"": ""Button"",
+                    ""id"": ""d7271340-ebd1-4e7b-bb2b-9ed6f342d5be"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Action2"",
+                    ""type"": ""Button"",
+                    ""id"": ""cd676b9e-6236-4df7-8aeb-27b4d340b229"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Action3"",
+                    ""type"": ""Button"",
+                    ""id"": ""27b5fb79-28fa-4704-9650-8cb85bc9a6a9"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Action4"",
+                    ""type"": ""Button"",
+                    ""id"": ""d7549a8e-3cfa-4f23-9678-726b750a05d2"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Action5"",
+                    ""type"": ""Button"",
+                    ""id"": ""bd216f54-3113-45a5-892b-ff29a0b571b3"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Action6"",
+                    ""type"": ""Button"",
+                    ""id"": ""826f826b-3a08-4ff1-8fd6-2362403e8aec"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Action7"",
+                    ""type"": ""Button"",
+                    ""id"": ""b98a8c72-f3b4-450c-95e4-475482ba985f"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Action8"",
+                    ""type"": ""Button"",
+                    ""id"": ""8075f06f-aa9c-4518-986b-01f807987b6d"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Action9"",
+                    ""type"": ""Button"",
+                    ""id"": ""ad6219ae-2d32-4ceb-998f-56c2572e032c"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Action0"",
+                    ""type"": ""Button"",
+                    ""id"": ""f60fdd35-dd37-4e2a-adb4-d64c76e7955b"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                }
+            ],
+            ""bindings"": [
+                {
+                    ""name"": """",
+                    ""id"": ""5ccebdc5-0055-4ef2-bd96-2a9f9884ddc2"",
+                    ""path"": ""<Keyboard>/1"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Action1"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c10b1fcd-8bbc-49b0-b801-bbe6e8644810"",
+                    ""path"": ""<Keyboard>/2"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Action2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4a8246a3-4086-4360-92ec-e7acb8d6a1d3"",
+                    ""path"": ""<Keyboard>/3"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Action3"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""6729cfe3-e70c-4302-8a7a-825cd4ae6abe"",
+                    ""path"": ""<Keyboard>/4"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Action4"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d72d4592-a836-44b4-be1b-e9756cd4b162"",
+                    ""path"": ""<Keyboard>/5"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Action5"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""1638f182-35e4-459b-ba68-615caecb88a8"",
+                    ""path"": ""<Keyboard>/6"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Action6"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""229a6237-1961-46f8-81b1-830517e58204"",
+                    ""path"": ""<Keyboard>/7"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Action7"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c0c0cf8e-49c4-4c54-8e2b-93e309277139"",
+                    ""path"": ""<Keyboard>/8"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Action8"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""02b55e2a-c160-4864-a7b9-2eaddfeeee39"",
+                    ""path"": ""<Keyboard>/9"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Action9"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d3d1c562-e1ba-47b7-a33b-975f671187b3"",
+                    ""path"": ""<Keyboard>/0"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Action0"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                }
+            ]
         }
     ],
     ""controlSchemes"": [
@@ -998,11 +1216,24 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         m_Viva_ExpressionFollow = m_Viva.FindAction("ExpressionFollow", throwIfNotFound: true);
         m_Viva_VRLeftThumbstickTouched = m_Viva.FindAction("VRLeftThumbstickTouched", throwIfNotFound: true);
         m_Viva_VRRightThumbstickTouched = m_Viva.FindAction("VRRightThumbstickTouched", throwIfNotFound: true);
+        // Gestures_Desktop
+        m_Gestures_Desktop = asset.FindActionMap("Gestures_Desktop", throwIfNotFound: true);
+        m_Gestures_Desktop_Action1 = m_Gestures_Desktop.FindAction("Action1", throwIfNotFound: true);
+        m_Gestures_Desktop_Action2 = m_Gestures_Desktop.FindAction("Action2", throwIfNotFound: true);
+        m_Gestures_Desktop_Action3 = m_Gestures_Desktop.FindAction("Action3", throwIfNotFound: true);
+        m_Gestures_Desktop_Action4 = m_Gestures_Desktop.FindAction("Action4", throwIfNotFound: true);
+        m_Gestures_Desktop_Action5 = m_Gestures_Desktop.FindAction("Action5", throwIfNotFound: true);
+        m_Gestures_Desktop_Action6 = m_Gestures_Desktop.FindAction("Action6", throwIfNotFound: true);
+        m_Gestures_Desktop_Action7 = m_Gestures_Desktop.FindAction("Action7", throwIfNotFound: true);
+        m_Gestures_Desktop_Action8 = m_Gestures_Desktop.FindAction("Action8", throwIfNotFound: true);
+        m_Gestures_Desktop_Action9 = m_Gestures_Desktop.FindAction("Action9", throwIfNotFound: true);
+        m_Gestures_Desktop_Action0 = m_Gestures_Desktop.FindAction("Action0", throwIfNotFound: true);
     }
 
     ~@PlayerControls()
     {
         UnityEngine.Debug.Assert(!m_Viva.enabled, "This will cause a leak and performance issues, PlayerControls.Viva.Disable() has not been called.");
+        UnityEngine.Debug.Assert(!m_Gestures_Desktop.enabled, "This will cause a leak and performance issues, PlayerControls.Gestures_Desktop.Disable() has not been called.");
     }
 
     /// <summary>
@@ -1445,6 +1676,201 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     /// Provides a new <see cref="VivaActions" /> instance referencing this action map.
     /// </summary>
     public VivaActions @Viva => new VivaActions(this);
+
+    // Gestures_Desktop
+    private readonly InputActionMap m_Gestures_Desktop;
+    private List<IGestures_DesktopActions> m_Gestures_DesktopActionsCallbackInterfaces = new List<IGestures_DesktopActions>();
+    private readonly InputAction m_Gestures_Desktop_Action1;
+    private readonly InputAction m_Gestures_Desktop_Action2;
+    private readonly InputAction m_Gestures_Desktop_Action3;
+    private readonly InputAction m_Gestures_Desktop_Action4;
+    private readonly InputAction m_Gestures_Desktop_Action5;
+    private readonly InputAction m_Gestures_Desktop_Action6;
+    private readonly InputAction m_Gestures_Desktop_Action7;
+    private readonly InputAction m_Gestures_Desktop_Action8;
+    private readonly InputAction m_Gestures_Desktop_Action9;
+    private readonly InputAction m_Gestures_Desktop_Action0;
+    /// <summary>
+    /// Provides access to input actions defined in input action map "Gestures_Desktop".
+    /// </summary>
+    public struct Gestures_DesktopActions
+    {
+        private @PlayerControls m_Wrapper;
+
+        /// <summary>
+        /// Construct a new instance of the input action map wrapper class.
+        /// </summary>
+        public Gestures_DesktopActions(@PlayerControls wrapper) { m_Wrapper = wrapper; }
+        /// <summary>
+        /// Provides access to the underlying input action "Gestures_Desktop/Action1".
+        /// </summary>
+        public InputAction @Action1 => m_Wrapper.m_Gestures_Desktop_Action1;
+        /// <summary>
+        /// Provides access to the underlying input action "Gestures_Desktop/Action2".
+        /// </summary>
+        public InputAction @Action2 => m_Wrapper.m_Gestures_Desktop_Action2;
+        /// <summary>
+        /// Provides access to the underlying input action "Gestures_Desktop/Action3".
+        /// </summary>
+        public InputAction @Action3 => m_Wrapper.m_Gestures_Desktop_Action3;
+        /// <summary>
+        /// Provides access to the underlying input action "Gestures_Desktop/Action4".
+        /// </summary>
+        public InputAction @Action4 => m_Wrapper.m_Gestures_Desktop_Action4;
+        /// <summary>
+        /// Provides access to the underlying input action "Gestures_Desktop/Action5".
+        /// </summary>
+        public InputAction @Action5 => m_Wrapper.m_Gestures_Desktop_Action5;
+        /// <summary>
+        /// Provides access to the underlying input action "Gestures_Desktop/Action6".
+        /// </summary>
+        public InputAction @Action6 => m_Wrapper.m_Gestures_Desktop_Action6;
+        /// <summary>
+        /// Provides access to the underlying input action "Gestures_Desktop/Action7".
+        /// </summary>
+        public InputAction @Action7 => m_Wrapper.m_Gestures_Desktop_Action7;
+        /// <summary>
+        /// Provides access to the underlying input action "Gestures_Desktop/Action8".
+        /// </summary>
+        public InputAction @Action8 => m_Wrapper.m_Gestures_Desktop_Action8;
+        /// <summary>
+        /// Provides access to the underlying input action "Gestures_Desktop/Action9".
+        /// </summary>
+        public InputAction @Action9 => m_Wrapper.m_Gestures_Desktop_Action9;
+        /// <summary>
+        /// Provides access to the underlying input action "Gestures_Desktop/Action0".
+        /// </summary>
+        public InputAction @Action0 => m_Wrapper.m_Gestures_Desktop_Action0;
+        /// <summary>
+        /// Provides access to the underlying input action map instance.
+        /// </summary>
+        public InputActionMap Get() { return m_Wrapper.m_Gestures_Desktop; }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Enable()" />
+        public void Enable() { Get().Enable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Disable()" />
+        public void Disable() { Get().Disable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.enabled" />
+        public bool enabled => Get().enabled;
+        /// <summary>
+        /// Implicitly converts an <see ref="Gestures_DesktopActions" /> to an <see ref="InputActionMap" /> instance.
+        /// </summary>
+        public static implicit operator InputActionMap(Gestures_DesktopActions set) { return set.Get(); }
+        /// <summary>
+        /// Adds <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <param name="instance">Callback instance.</param>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c> or <paramref name="instance"/> have already been added this method does nothing.
+        /// </remarks>
+        /// <seealso cref="Gestures_DesktopActions" />
+        public void AddCallbacks(IGestures_DesktopActions instance)
+        {
+            if (instance == null || m_Wrapper.m_Gestures_DesktopActionsCallbackInterfaces.Contains(instance)) return;
+            m_Wrapper.m_Gestures_DesktopActionsCallbackInterfaces.Add(instance);
+            @Action1.started += instance.OnAction1;
+            @Action1.performed += instance.OnAction1;
+            @Action1.canceled += instance.OnAction1;
+            @Action2.started += instance.OnAction2;
+            @Action2.performed += instance.OnAction2;
+            @Action2.canceled += instance.OnAction2;
+            @Action3.started += instance.OnAction3;
+            @Action3.performed += instance.OnAction3;
+            @Action3.canceled += instance.OnAction3;
+            @Action4.started += instance.OnAction4;
+            @Action4.performed += instance.OnAction4;
+            @Action4.canceled += instance.OnAction4;
+            @Action5.started += instance.OnAction5;
+            @Action5.performed += instance.OnAction5;
+            @Action5.canceled += instance.OnAction5;
+            @Action6.started += instance.OnAction6;
+            @Action6.performed += instance.OnAction6;
+            @Action6.canceled += instance.OnAction6;
+            @Action7.started += instance.OnAction7;
+            @Action7.performed += instance.OnAction7;
+            @Action7.canceled += instance.OnAction7;
+            @Action8.started += instance.OnAction8;
+            @Action8.performed += instance.OnAction8;
+            @Action8.canceled += instance.OnAction8;
+            @Action9.started += instance.OnAction9;
+            @Action9.performed += instance.OnAction9;
+            @Action9.canceled += instance.OnAction9;
+            @Action0.started += instance.OnAction0;
+            @Action0.performed += instance.OnAction0;
+            @Action0.canceled += instance.OnAction0;
+        }
+
+        /// <summary>
+        /// Removes <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <remarks>
+        /// Calling this method when <paramref name="instance" /> have not previously been registered has no side-effects.
+        /// </remarks>
+        /// <seealso cref="Gestures_DesktopActions" />
+        private void UnregisterCallbacks(IGestures_DesktopActions instance)
+        {
+            @Action1.started -= instance.OnAction1;
+            @Action1.performed -= instance.OnAction1;
+            @Action1.canceled -= instance.OnAction1;
+            @Action2.started -= instance.OnAction2;
+            @Action2.performed -= instance.OnAction2;
+            @Action2.canceled -= instance.OnAction2;
+            @Action3.started -= instance.OnAction3;
+            @Action3.performed -= instance.OnAction3;
+            @Action3.canceled -= instance.OnAction3;
+            @Action4.started -= instance.OnAction4;
+            @Action4.performed -= instance.OnAction4;
+            @Action4.canceled -= instance.OnAction4;
+            @Action5.started -= instance.OnAction5;
+            @Action5.performed -= instance.OnAction5;
+            @Action5.canceled -= instance.OnAction5;
+            @Action6.started -= instance.OnAction6;
+            @Action6.performed -= instance.OnAction6;
+            @Action6.canceled -= instance.OnAction6;
+            @Action7.started -= instance.OnAction7;
+            @Action7.performed -= instance.OnAction7;
+            @Action7.canceled -= instance.OnAction7;
+            @Action8.started -= instance.OnAction8;
+            @Action8.performed -= instance.OnAction8;
+            @Action8.canceled -= instance.OnAction8;
+            @Action9.started -= instance.OnAction9;
+            @Action9.performed -= instance.OnAction9;
+            @Action9.canceled -= instance.OnAction9;
+            @Action0.started -= instance.OnAction0;
+            @Action0.performed -= instance.OnAction0;
+            @Action0.canceled -= instance.OnAction0;
+        }
+
+        /// <summary>
+        /// Unregisters <param cref="instance" /> and unregisters all input action callbacks via <see cref="Gestures_DesktopActions.UnregisterCallbacks(IGestures_DesktopActions)" />.
+        /// </summary>
+        /// <seealso cref="Gestures_DesktopActions.UnregisterCallbacks(IGestures_DesktopActions)" />
+        public void RemoveCallbacks(IGestures_DesktopActions instance)
+        {
+            if (m_Wrapper.m_Gestures_DesktopActionsCallbackInterfaces.Remove(instance))
+                UnregisterCallbacks(instance);
+        }
+
+        /// <summary>
+        /// Replaces all existing callback instances and previously registered input action callbacks associated with them with callbacks provided via <param cref="instance" />.
+        /// </summary>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c>, calling this method will only unregister all existing callbacks but not register any new callbacks.
+        /// </remarks>
+        /// <seealso cref="Gestures_DesktopActions.AddCallbacks(IGestures_DesktopActions)" />
+        /// <seealso cref="Gestures_DesktopActions.RemoveCallbacks(IGestures_DesktopActions)" />
+        /// <seealso cref="Gestures_DesktopActions.UnregisterCallbacks(IGestures_DesktopActions)" />
+        public void SetCallbacks(IGestures_DesktopActions instance)
+        {
+            foreach (var item in m_Wrapper.m_Gestures_DesktopActionsCallbackInterfaces)
+                UnregisterCallbacks(item);
+            m_Wrapper.m_Gestures_DesktopActionsCallbackInterfaces.Clear();
+            AddCallbacks(instance);
+        }
+    }
+    /// <summary>
+    /// Provides a new <see cref="Gestures_DesktopActions" /> instance referencing this action map.
+    /// </summary>
+    public Gestures_DesktopActions @Gestures_Desktop => new Gestures_DesktopActions(this);
     private int m_KeyboardMouseSchemeIndex = -1;
     /// <summary>
     /// Provides access to the input control scheme.
@@ -1686,5 +2112,83 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnVRRightThumbstickTouched(InputAction.CallbackContext context);
+    }
+    /// <summary>
+    /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Gestures_Desktop" which allows adding and removing callbacks.
+    /// </summary>
+    /// <seealso cref="Gestures_DesktopActions.AddCallbacks(IGestures_DesktopActions)" />
+    /// <seealso cref="Gestures_DesktopActions.RemoveCallbacks(IGestures_DesktopActions)" />
+    public interface IGestures_DesktopActions
+    {
+        /// <summary>
+        /// Method invoked when associated input action "Action1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAction1(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Action2" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAction2(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Action3" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAction3(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Action4" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAction4(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Action5" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAction5(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Action6" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAction6(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Action7" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAction7(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Action8" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAction8(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Action9" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAction9(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Action0" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAction0(InputAction.CallbackContext context);
     }
 }
