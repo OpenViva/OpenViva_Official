@@ -28,8 +28,9 @@ public class SwitchInputMode : MonoBehaviour
     [SerializeField] private TrackedPoseDriver _cameraTPD;
     [SerializeField] private XRTransformStabilizer _teleportStablizedOrigin;
     [SerializeField] private GameObject _VRLocomotion;
-    [SerializeField] private GameObject _leftWristVRObjects;
-    [SerializeField] private GameObject _rightWristVRObjects;
+
+    [SerializeField] private ModeComponentSwitcher _leftWristVRSwitcher;
+    [SerializeField] private ModeComponentSwitcher _rightWristVRSwitcher;
 
     private XRUIInputModule _XRUIInputModule;
     private XROrigin _XROrigin;
@@ -47,12 +48,6 @@ public class SwitchInputMode : MonoBehaviour
 
     private TrackedPoseDriver _leftWristTPD;
     private TrackedPoseDriver _rightWristTPD;
-
-    private Vector3 _leftWristOriginalPosition;
-    private Vector3 _rightWristOriginalPosition;
-
-    private Quaternion _leftWristOriginalRotation;
-    private Quaternion _rightWristOriginalRotation;
 
     [Header("Development:")]
     [Tooltip("Can be used to immediately enter playmode in VR, if you wish.")]
@@ -75,11 +70,6 @@ public class SwitchInputMode : MonoBehaviour
         _rightXRInteractionGroup = _rightWrist.GetComponent<XRInteractionGroup>();
         _leftWristTPD = _leftWrist.GetComponent<TrackedPoseDriver>();
         _rightWristTPD = _rightWrist.GetComponent<TrackedPoseDriver>();
-
-        _leftWristOriginalPosition = _leftWrist.transform.localPosition;
-        _rightWristOriginalPosition = _rightWrist.transform.localPosition;
-        _leftWristOriginalRotation = _leftWrist.transform.localRotation;
-        _rightWristOriginalRotation = _rightWrist.transform.localRotation;
     }
 
     private void OnEnable()
@@ -137,42 +127,42 @@ public class SwitchInputMode : MonoBehaviour
         _XRInteractionManager.enabled = _VRActive;
         _teleportStablizedOrigin.enabled = _VRActive;
 
-        _leftControllerInputActionManager.enabled = _VRActive;
-        _rightControllerInputActionManager.enabled = _VRActive;
-        _leftXRInteractionGroup.enabled = _VRActive;
-        _rightXRInteractionGroup.enabled = _VRActive;
-
         _VRLocomotion.SetActive(_VRActive);
-        _leftWristVRObjects.SetActive(_VRActive);
-        _rightWristVRObjects.SetActive(_VRActive);
 
         _cameraTPD.enabled = _VRActive;
-        _leftWristTPD.enabled = _VRActive;
-        _rightWristTPD.enabled = _VRActive;
 
+        // Wrist bones
         if (_VRActive)
         {
             _mainCamera.localPosition = Vector3.zero;
 
-            _leftWrist.transform.SetParent(_cameraOffset.transform);
-            _rightWrist.transform.SetParent(_cameraOffset.transform);
+            // Wrist components switch
+            if (_leftWristVRSwitcher != null)
+            {
+                _leftWristVRSwitcher.VRActive = true;
+            }
+            if (_rightWristVRSwitcher != null)
+            {
+                _rightWristVRSwitcher.VRActive = true;
+            }
 
-            _leftWrist.transform.localPosition = Vector3.zero;
-            _rightWrist.transform.localPosition = Vector3.zero;
-            _leftWrist.transform.localRotation = Quaternion.identity;
-            _rightWrist.transform.localRotation = Quaternion.identity;
+            _leftWristTPD.enabled = true;
+            _rightWristTPD.enabled = true;
         }
         else
         {
-            _mainCamera.localPosition = Vector3.up * 1.65f;
+            // Wrist components switch
+            if (_leftWristVRSwitcher != null)
+            {
+                _leftWristVRSwitcher.VRActive = false;
+            }
+            if (_rightWristVRSwitcher != null)
+            {
+                _rightWristVRSwitcher.VRActive = false;
+            }
 
-            _leftWrist.transform.SetParent(_playerArmature.transform);
-            _rightWrist.transform.SetParent(_playerArmature.transform);
-
-            _leftWrist.transform.localPosition = _leftWristOriginalPosition;
-            _rightWrist.transform.localPosition = _rightWristOriginalPosition;
-            _leftWrist.transform.localRotation = _leftWristOriginalRotation;
-            _rightWrist.transform.localRotation = _rightWristOriginalRotation;
+            _leftWristTPD.enabled = false;
+            _rightWristTPD.enabled = false;
         }
 
         if (_VRActive)
