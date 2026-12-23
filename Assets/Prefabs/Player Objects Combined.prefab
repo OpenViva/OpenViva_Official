@@ -446,6 +446,8 @@ GameObject:
   - component: {fileID: 7817386578452274295}
   - component: {fileID: 3676010372190707112}
   - component: {fileID: 152720694824573177}
+  - component: {fileID: 9217984376191737275}
+  - component: {fileID: 648395199165070897}
   m_Layer: 0
   m_Name: Hand_R
   m_TagString: Untagged
@@ -501,7 +503,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 908436367897784035}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9ac216f0eb04754b1d938aac6380b31, type: 3}
   m_Name: 
@@ -529,7 +531,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 908436367897784035}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a4a50d88b55b45648927679791f472de, type: 3}
   m_Name: 
@@ -550,7 +552,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 908436367897784035}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 61b1495060296e94b8f53873d88b04c6, type: 3}
   m_Name: 
@@ -563,7 +565,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 908436367897784035}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b734f2bd29eeddd4d85afb0c266228c3, type: 3}
   m_Name: 
@@ -590,7 +592,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 908436367897784035}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c2fadf230d1919748a9aa21d40f74619, type: 3}
   m_Name: 
@@ -657,6 +659,44 @@ MonoBehaviour:
     m_SingletonActionBindings: []
     m_Flags: 0
     m_Priority: 0
+--- !u!114 &9217984376191737275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 908436367897784035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b1adb941f2a1984180cff566a43940a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Viva.CharacterFramework.DesktopHeadpatHand
+  handSide: 2
+  playerCam: {fileID: 57540319415074114}
+  playerRoot: {fileID: 3948147837892500658}
+  visualHand: {fileID: 4637954929956567667}
+  createProxyWhenEmpty: 1
+  restOffset: {x: -0.25, y: -0.18}
+  reachDistance: 0.6
+  palmRadius: 0.04
+--- !u!114 &648395199165070897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 908436367897784035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63c1b06a07d870242b9b14cec284f15f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModeComponentSwitcher
+  _vrComponents:
+  - {fileID: 1674192894237395879}
+  - {fileID: 2416848488297126340}
+  - {fileID: 7817386578452274295}
+  - {fileID: 3676010372190707112}
+  - {fileID: 152720694824573177}
 --- !u!1 &908824715420602606
 GameObject:
   m_ObjectHideFlags: 0
@@ -2108,6 +2148,7 @@ GameObject:
   - component: {fileID: 7652007408394980327}
   - component: {fileID: 4081622482918654470}
   - component: {fileID: 4101862215472090234}
+  - component: {fileID: 1668112208937829194}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -2214,7 +2255,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1779101579771007719}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0cb9aa70a22847b5925ee5f067c10a9, type: 3}
   m_Name: 
@@ -2294,8 +2335,8 @@ MonoBehaviour:
   _cameraTPD: {fileID: 4076409281154731966}
   _teleportStablizedOrigin: {fileID: 3404917105565020011}
   _VRLocomotion: {fileID: 3112675150240763550}
-  _leftWristVRObjects: {fileID: 7596811070922549568}
-  _rightWristVRObjects: {fileID: 1947682224576584868}
+  _leftWristVRSwitcher: {fileID: 9047361613853528731}
+  _rightWristVRSwitcher: {fileID: 648395199165070897}
   _mainCamera: {fileID: 6582213331125177373}
   _leftWrist: {fileID: 5085320684441996475}
   _rightWrist: {fileID: 908436367897784035}
@@ -2362,6 +2403,41 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Viva.Interaction.PlayerInteractionHandler
   detector: {fileID: 7652007408394980327}
+--- !u!114 &1668112208937829194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1779101579771007719}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea9ab520770583144a00f98b6894f77b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Viva.CharacterFramework.DesktopHandGuestures
+  headpatHand: {fileID: 9217984376191737275}
+  fingerRoot: {fileID: 6162739117735692305}
+  manualBones:
+  - {fileID: 5781808886219643994}
+  - {fileID: 5610424833764875524}
+  - {fileID: 7509600126106859641}
+  - {fileID: 444329851988351554}
+  - {fileID: 4042915410008949614}
+  - {fileID: 225571978468119997}
+  - {fileID: 6292603805902008903}
+  - {fileID: 5507374088343769357}
+  - {fileID: 5271369103327521237}
+  - {fileID: 2240354510839987299}
+  - {fileID: 7807071508304273248}
+  - {fileID: 6165247524426267067}
+  - {fileID: 2882119988422484821}
+  - {fileID: 8731891870357482890}
+  - {fileID: 4836356515842735732}
+  curlAxis: {x: 1, y: 0, z: 0}
+  degreesPerJoint: 80
+  invertCurl: 0
+  poseBlendSpeed: 6
+  gestureCooldown: 0.5
 --- !u!1 &1881473240026851835
 GameObject:
   m_ObjectHideFlags: 0
@@ -4230,6 +4306,8 @@ GameObject:
   - component: {fileID: 6121105020988523054}
   - component: {fileID: 2450207661956726729}
   - component: {fileID: 4947320632074073006}
+  - component: {fileID: 4749685150937571517}
+  - component: {fileID: 9047361613853528731}
   m_Layer: 0
   m_Name: Hand_L
   m_TagString: Untagged
@@ -4285,7 +4363,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5085320684441996475}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 61b1495060296e94b8f53873d88b04c6, type: 3}
   m_Name: 
@@ -4298,7 +4376,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5085320684441996475}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b734f2bd29eeddd4d85afb0c266228c3, type: 3}
   m_Name: 
@@ -4325,7 +4403,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5085320684441996475}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9ac216f0eb04754b1d938aac6380b31, type: 3}
   m_Name: 
@@ -4353,7 +4431,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5085320684441996475}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a4a50d88b55b45648927679791f472de, type: 3}
   m_Name: 
@@ -4374,7 +4452,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5085320684441996475}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c2fadf230d1919748a9aa21d40f74619, type: 3}
   m_Name: 
@@ -4441,6 +4519,44 @@ MonoBehaviour:
     m_SingletonActionBindings: []
     m_Flags: 0
     m_Priority: 0
+--- !u!114 &4749685150937571517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5085320684441996475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b1adb941f2a1984180cff566a43940a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Viva.CharacterFramework.DesktopHeadpatHand
+  handSide: 1
+  playerCam: {fileID: 57540319415074114}
+  playerRoot: {fileID: 3948147837892500658}
+  visualHand: {fileID: 4962562293219996768}
+  createProxyWhenEmpty: 1
+  restOffset: {x: 0.25, y: -0.18}
+  reachDistance: 0.6
+  palmRadius: 0.04
+--- !u!114 &9047361613853528731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5085320684441996475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63c1b06a07d870242b9b14cec284f15f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModeComponentSwitcher
+  _vrComponents:
+  - {fileID: 4987262114278408074}
+  - {fileID: 1575114209118693659}
+  - {fileID: 6121105020988523054}
+  - {fileID: 2450207661956726729}
+  - {fileID: 4947320632074073006}
 --- !u!1 &5167174406401282256
 GameObject:
   m_ObjectHideFlags: 0

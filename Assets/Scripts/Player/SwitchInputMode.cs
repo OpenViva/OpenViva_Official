@@ -58,9 +58,12 @@ public class SwitchInputMode : MonoBehaviour
 
     private void Awake()
     {
-        _UIInputModule = _eventSystem.GetComponent<InputSystemUIInputModule>();
+        if (_eventSystem != null)
+        {
+            _UIInputModule = _eventSystem.GetComponent<InputSystemUIInputModule>();
+            _XRUIInputModule = _eventSystem.GetComponent<XRUIInputModule>();
+        }
 
-        _XRUIInputModule = _eventSystem.GetComponent<XRUIInputModule>();
         _XROrigin = GetComponent<XROrigin>();
         _XRInputModalityManager = GetComponent<XRInputModalityManager>();
 

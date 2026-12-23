@@ -54,7 +54,10 @@ namespace Viva.CharacterFramework
             {
                 Debug.LogWarning($"[Desk Hand Gestures] Finger bones not all found: {rig.Report}", this);
             }
+        }
 
+        private void Start()
+        {
             AssignGestureInputs();
         }
 
