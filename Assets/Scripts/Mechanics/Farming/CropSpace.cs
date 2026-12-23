@@ -23,6 +23,7 @@ public class CropSpace : MonoBehaviour, IItemInteractable
     }
 
     public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform, Transform targetTransform = null) => !Occupied;
+
     public void OnDropped(HandSide hand) { }
 
     public bool CanInteractWith(Transform targetTransform) => !Occupied;

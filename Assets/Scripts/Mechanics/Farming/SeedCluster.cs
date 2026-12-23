@@ -95,6 +95,7 @@ public class SeedCluster : MonoBehaviour, IItemInteractable
                 // Plant the seed
                 cropSpace.PlantCrop(_seedData);
                 _seedCount--;
+                _seedParent.transform.GetChild(_seedCount).gameObject.SetActive(false);
 
                 // Drop and disable this pack if there are no seeds left
                 if (_seedCount <= 0)
@@ -102,6 +103,12 @@ public class SeedCluster : MonoBehaviour, IItemInteractable
                     OnDropped(hand);
                     gameObject.SetActive(false);
                 }
+
+                // (VR) Send weak haptics to controllers
+                if (hand == HandSide.Left && !Globals.isDesktopMode)
+                    PlayerManager.Instance.VRLeftHaptics.SendHapticImpulse(0.25f, 0.1f);
+                else if (hand == HandSide.Right && !Globals.isDesktopMode)
+                    PlayerManager.Instance.VRRightHaptics.SendHapticImpulse(0.25f, 0.1f);
 
                 return true;
             }
