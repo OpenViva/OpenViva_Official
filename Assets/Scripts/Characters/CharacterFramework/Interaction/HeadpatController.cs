@@ -1,5 +1,5 @@
 using System;
-using Unity.VisualScripting;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Viva.CharacterFramework
@@ -26,6 +26,8 @@ namespace Viva.CharacterFramework
             NeckStrain,
         }
 
+        private const string ZoneName = "HeadpatZone";
+
         [Header("References")]
         [SerializeField] private CharacterBrain brain;
         [SerializeField] private Transform headBone;
@@ -36,14 +38,34 @@ namespace Viva.CharacterFramework
         [SerializeField] private bool logStates = false;
         public Vector3 HeadCenterOffset { set => headCenterOffset = value; }
         public float FallbackHeadRadius { set => fallbackHeadRadius = Mathf.Max(0.01f, value); }
+        [SerializeField] private MonoBehaviour[] handSources;
         [SerializeField] private InteractionSource source = InteractionSource.DesktopMouse;
 
-        [Header("Capture")]
-        [SerializeField, Range(-1f, 1f)] private float captureTopDot = 0.3f;
+        [Header("Activation")]
+        [SerializeField, Min(0f)] private float contactMargin = 0.035f;
+        [SerializeField, Min(0f)] private float minEntryHeight = 0.02f;
+        [SerializeField, Min(0f)] private float movingSpeedSq = 0.01f;
+        [SerializeField] private float movingAwayDot = 0.05f;
+
+        [Header("Release")]
+        [SerializeField, Min(0f)] private float minHoldSeconds = 0.12f;
+        [SerializeField, Min(0f)] private float lateralExitToleranceSeconds = 0.10f;
+        [SerializeField, Min(0f)] private float dropBelowHeight = 0.15f;
+
+        [Header("KB Hand")]
+        [SerializeField, Min(0f)] private float kbReleaseMargin = 0.18f;
+        [SerializeField, Min(0f)] private float kbLiftReleaseHeight = 0.085f;
+        [SerializeField, Min(0f)] private float kbLateralExitToleranceSeconds = 0.16f;
+        [SerializeField, Min(0f)] private float kbMagnetismMargin = 0.045f;
+        [SerializeField, Range(0, 1)] private float kbMagnetismStrength = 0.35f;
+        [SerializeField, Range(-1, 1)] private float magnetismMinUpDot = 0.25f;
+        [SerializeField, Range(-1, 1)] private float detectionMinUpDot = 0.25f;
 
         [Header("Cooldowns")]
         [SerializeField, Min(0f)] private float reattemptCooldown = 0.6f;
+        [SerializeField, Min(0f)] private float endCooldown = 0.25f;
         [SerializeField, Min(0f)] private float roughCooldown = 1.5f;
+        [SerializeField, Min(0f)] private float neckStrainCooldown = 1.2f;
 
         [Header("Snap Blending")]
         [SerializeField, Min(0.01f)] private float snapBlendInSeconds = 0.8f;
@@ -80,7 +102,7 @@ namespace Viva.CharacterFramework
         [SerializeField, Min(0f)] private float neckTurnDegPerSec = 2700f;
         [SerializeField, Min(0f)] private float headTurnDegPerSec = 3000f;
 
-
+        private readonly List<IHeadpatHand> hands = new();
         private IHeadpatHand hand;
         private bool ready;
         private State state = State.Idle;
@@ -100,6 +122,8 @@ namespace Viva.CharacterFramework
         private Vector3 smoothedHand;
         private float stillTime;
         private float neckStrainTimer;
+        private float startTime;
+        private float lateralExitTimer;
 
         public event Action BeganPat;
         public event Action AcceptedPat;
@@ -116,7 +140,7 @@ namespace Viva.CharacterFramework
         public CharacterMood Mood => brain != null ? brain.Mood : null;
 
         public Transform HeadBone { set => headBone = value; }
-        public MonoBehaviour HandSource { set => handSource = value; }
+        public MonoBehaviour[] HandSources { set => handSources = value; }
 
         #region Lifecycle
         private void Awake()
@@ -125,7 +149,18 @@ namespace Viva.CharacterFramework
             {
                 brain = GetComponent<CharacterBrain>();
             }
-            hand = handSource as IHeadpatHand;
+
+            hands.Clear();
+            if (handSources != null)
+            {
+                foreach (MonoBehaviour m in handSources)
+                {
+                    if (m is IHeadpatHand candidate)
+                    {
+                        hands.Add(candidate);
+                    }
+                }
+            }
 
             if (brain == null)
             {
@@ -135,15 +170,22 @@ namespace Viva.CharacterFramework
             {
                 Debug.LogError("[Headpat Controller] Head bone is not assigned!", this);
             }
-            if (hand == null)
+            if (hands.Count == 0)
             {
-                Debug.LogError("[Headpat Controller] Hand Source must implement IHeadPatHand!", this);
+                Debug.LogError("[Headpat Controller] No headpat hands. Set hand sources to the left and right hands!", this);
             }
 
             EnsureHeadSphere();
+            CreateHeadZone();
             ResolveLookBones();
 
-            ready = brain != null && headBone != null && hand != null;
+            Collider[] own = GetComponentsInChildren<Collider>(true);
+            foreach (IHeadpatHand h in hands)
+            {
+                h.IgnoreCollidersOf(own);
+            }
+
+            ready = brain != null && headBone != null && hands.Count > 0;
         }
 
         private void OnDisable()
@@ -153,7 +195,7 @@ namespace Viva.CharacterFramework
             if (brain != null)
             {
                 InteractionContext end = InteractionContext.Physical(
-                    InteractionType.HeadPat, InteractionPhase.End, source, instigator, 
+                    InteractionType.HeadPat, InteractionPhase.End, source, instigator,
                     HumanBodyBones.Head, surfacePoint, Vector3.zero, 0f, 0f, handSide);
 
                 brain.Interact(in end);
@@ -185,6 +227,8 @@ namespace Viva.CharacterFramework
             GetHead(out Vector3 center, out float radius);
             Gizmos.color = new Color(1f, 0.5f, 0.8f, 0.5f);
             Gizmos.DrawWireSphere(center, radius);
+            Gizmos.color = new Color(1f, 0.5f, 0.8f, 0.2f);
+            Gizmos.DrawWireSphere(center, radius + contactMargin);
 
             if (state != State.Idle)
             {
@@ -193,21 +237,15 @@ namespace Viva.CharacterFramework
             }
         }
 
+        public void OnZoneEnter(HeadpatPalm palm) => TryBegin(palm);
+        public void OnZoneStay(HeadpatPalm palm) => TryBegin(palm);
+
         private void Update()
         {
-            if (!ready) return;
+            if (!ready || state == State.Idle) return;
 
             float deltaTime = Time.deltaTime;
             IHeadpatHand currHand = hand;
-
-            if (state == State.Idle)
-            {
-                if (currHand != null && currHand.IsPresent && Time.time >= cooldownUntil)
-                {
-                    TryBegin(currHand);
-                }
-                return;
-            }
 
             if (state != State.Releasing)
             {
@@ -239,42 +277,71 @@ namespace Viva.CharacterFramework
         #endregion
 
         #region States
-        private void TryBegin(IHeadpatHand currHand)
+        private void TryBegin(HeadpatPalm palm)
         {
+            if (!ready || state != State.Idle || palm == null)
+            {
+                return;
+            }
+            if (Time.time < cooldownUntil) return;
+
+            IHeadpatHand h = palm.HandOwner;
+            if (h == null || !h.IsPresent) return;
+
+            Vector3 handPos = h.Position;
             GetHead(out Vector3 center, out float radius);
 
-            Vector3 fromCenter = currHand.Position - center;
+            Vector3 fromCenter = handPos - center;
             float distance = fromCenter.magnitude;
             if (distance < 1e-4f) return;
-            if (distance - radius < currHand.SnapDistance) return;
+
+            Vector3 velocity = h.Velocity;
+            if (velocity.sqrMagnitude > movingSpeedSq && Vector3.Dot(velocity, fromCenter) > movingAwayDot)
+            {
+                return;
+            }
+
+            float heightAbove = Vector3.Dot(handPos - headBone.position, headBone.up);
+            if (heightAbove < minEntryHeight) return;
+
+            if (SurfaceGap(handPos, center, radius, h.PalmRadius) > contactMargin)
+            {
+                return;
+            }
 
             Vector3 direction = fromCenter / distance;
-            if (Vector3.Dot(direction, headBone.up) < captureTopDot) return;
-
-            instigator = currHand.Owner;
-            handSide = currHand.Side;
+            instigator = h.Owner;
+            handSide = h.Side;
             surfaceDirection = direction;
             surfacePoint = center + direction * (radius + surfaceSkin);
 
-            InteractionResult result = Send(InteractionType.HeadPat, InteractionPhase.Begin, 1f, 0f, currHand.Position, currHand.Velocity);
+            InteractionResult result = Send(InteractionType.HeadPat, InteractionPhase.Begin, 1f, 0f, handPos, velocity);
             if (result != InteractionResult.Accepted)
             {
+                if (logStates)
+                {
+                    Debug.Log($"[Headpat Controller] begin {result} ({handSide}). The brain refused or the hub refused a gate!", this);
+                }
+
                 cooldownUntil = Time.time + reattemptCooldown;
                 return;
             }
 
+            hand = h;
             state = State.Snapping;
+            startTime = Time.time;
             blend = 0f;
-            smoothedHand = currHand.Position;
+            smoothedHand = handPos;
             gentleness = 0f;
             gentleTotal = 0f;
             roughTimer = 0f;
             softCooldown = 1f;
             stillTime = 0f;
             neckStrainTimer = 0f;
+            lateralExitTimer = 0f;
             if (logStates)
             {
-                Debug.Log($"[HeadPat] snapped ({handSide}), distance to head {distance - radius:F3} m", this);
+                Debug.Log($"[Headpat Controller] started ({handSide}), gap to head {SurfaceGap(handPos, center, radius, h.PalmRadius):F3} m", this);
             }
             BeganPat?.Invoke();
         }
@@ -288,18 +355,56 @@ namespace Viva.CharacterFramework
             }
 
             GetHead(out Vector3 center, out float radius);
-            Vector3 fromCenter = currHand.Position - center;
-            float distance = fromCenter.magnitude;
-            Vector3 direction = distance > 1e-4f ? fromCenter / distance : surfaceDirection;
+            Vector3 handPos = currHand.Position;
+            Vector3 fromCenter = handPos - center;
+            Vector3 direction = fromCenter.sqrMagnitude > 1e-8f ? fromCenter.normalized : surfaceDirection;
 
-            if (distance - radius > currHand.ReleaseDistance)
+            float distance = fromCenter.magnitude;
+            Vector3 regionAxis = LookRegionAxis();
+            if (distance < radius && Vector3.Dot(direction, regionAxis) < detectionMinUpDot)
             {
-                BeginRelease(ReleaseReason.Lost);
-                return;
+                Vector3 horizontal = Vector3.ProjectOnPlane(direction, regionAxis);
+                if (horizontal.sqrMagnitude < 1e-4f) horizontal = transform.forward;
+                float flat = Mathf.Sqrt(Mathf.Max(0f, 1f - detectionMinUpDot * detectionMinUpDot));
+                direction = (horizontal.normalized * flat + regionAxis * detectionMinUpDot).normalized;
             }
 
             surfaceDirection = direction;
             surfacePoint = center + direction * (radius + surfaceSkin);
+
+            bool keyboard = currHand.IsKeyboardHand;
+            float verticalOffset = Vector3.Dot(fromCenter, transform.up);
+            float releaseMargin = keyboard ? Mathf.Max(contactMargin, kbReleaseMargin) : contactMargin;
+            bool touching = SurfaceGap(handPos, center, radius, currHand.PalmRadius) <= releaseMargin;
+            bool liftedAboveKB = keyboard && verticalOffset > radius + kbLiftReleaseHeight;
+            bool pastMinHold = Time.time - startTime >= minHoldSeconds || blend >= 0.99f;
+
+            if ((!touching || liftedAboveKB) && pastMinHold)
+            {
+                if (verticalOffset > radius * 0.5f)
+                {
+                    BeginRelease(ReleaseReason.Lost);
+                    return;
+                }
+
+                lateralExitTimer += deltaTime;
+                float tolerance = keyboard ? Mathf.Max(lateralExitToleranceSeconds, kbLateralExitToleranceSeconds) : lateralExitToleranceSeconds;
+                if (lateralExitTimer >= tolerance)
+                {
+                    BeginRelease(ReleaseReason.Lost);
+                    return;
+                }
+            }
+            else
+            {
+                lateralExitTimer = 0f;
+            }
+
+            if (verticalOffset < -dropBelowHeight && blend >= 0.99f)
+            {
+                BeginRelease(ReleaseReason.Lost);
+                return;
+            }
 
             bool overbent = blend >= 0.8f && SidewaysPull() > neckStrainThreshold;
             if (overbent)
@@ -330,7 +435,7 @@ namespace Viva.CharacterFramework
 
             InteractionResult result = Send(
                 InteractionType.HeadPat, InteractionPhase.Sustain,
-                Mathf.Lerp(0.2f, 1f, gentleness), deltaTime, currHand.Position, currHand.Velocity);
+                Mathf.Lerp(0.2f, 1f, gentleness), deltaTime, handPos, currHand.Velocity);
 
             if (result == InteractionResult.Rejected)
             {
@@ -340,6 +445,11 @@ namespace Viva.CharacterFramework
             {
                 BeginRelease(ReleaseReason.Refused);
             }
+        }
+
+        private static float SurfaceGap(Vector3 handPos, Vector3 center, float headRadius, float palmRadius)
+        {
+            return Vector3.Distance(handPos, center) - headRadius - palmRadius;
         }
 
         private void UpdateStrokes(Vector3 handVelocity, float deltaTime)
@@ -412,9 +522,10 @@ namespace Viva.CharacterFramework
             if (currHand == null) return;
 
             float eased = Mathf.SmoothStep(0f, 1f, blend);
-            Vector3 position = Vector3.Lerp(currHand.Position, surfacePoint, eased);
+            float pull = eased * SnapPull(currHand);
+            Vector3 position = Vector3.Lerp(currHand.Position, surfacePoint, pull);
             Quaternion palm = SafeLook(surfaceDirection) * Quaternion.Euler(palmRotationOffset);
-            Quaternion rotation = Quaternion.Slerp(currHand.Rotation, palm, eased);
+            Quaternion rotation = Quaternion.Slerp(currHand.Rotation, palm, pull);
 
             currHand.ApplySnapPose(position, rotation, eased);
         }
@@ -425,7 +536,7 @@ namespace Viva.CharacterFramework
 
             state = State.Releasing;
             releaseReason = reason;
-            cooldownUntil = Time.time + (reason == ReleaseReason.Rough ? roughCooldown : reattemptCooldown);
+            cooldownUntil = Time.time + CooldownFor(reason);
 
             Send(InteractionType.HeadPat, InteractionPhase.End, 0f, 0f, surfacePoint, Vector3.zero);
 
@@ -433,6 +544,17 @@ namespace Viva.CharacterFramework
             {
                 RoughPat?.Invoke();
                 Send(InteractionType.Poke, InteractionPhase.Instant, 1f, 0f, surfacePoint, Vector3.zero);
+            }
+        }
+
+        private float CooldownFor(ReleaseReason reason)
+        {
+            switch (reason)
+            {
+                case ReleaseReason.Rough: return roughCooldown;
+                case ReleaseReason.NeckStrain: return neckStrainCooldown;
+                case ReleaseReason.Refused: return reattemptCooldown;
+                default: return endCooldown;
             }
         }
 
@@ -445,6 +567,7 @@ namespace Viva.CharacterFramework
             gentleness = 0f;
             gentleTotal = 0f;
             roughTimer = 0f;
+            lateralExitTimer = 0f;
 
             if (hand != null)
             {
@@ -452,7 +575,7 @@ namespace Viva.CharacterFramework
             }
             if (logStates)
             {
-                Debug.Log($"[Headpat] ended: {reason}", this);
+                Debug.Log($"[Headpat Controller] ended: {reason}", this);
             }
             EndedPat?.Invoke(reason);
         }
@@ -475,7 +598,7 @@ namespace Viva.CharacterFramework
             }
 
             InteractionContext context = InteractionContext.Physical(
-                type, phase, source, instigator, HumanBodyBones.Head, point, velocity, 
+                type, phase, source, instigator, HumanBodyBones.Head, point, velocity,
                 intensity, deltaTime, handSide);
 
             InteractionHub hub = InteractionHub.Instance;
@@ -500,6 +623,24 @@ namespace Viva.CharacterFramework
                 center = headBone.TransformPoint(headCenterOffset);
                 radius = fallbackHeadRadius * MaxScale(headBone);
             }
+        }
+
+        private float SnapPull(IHeadpatHand h)
+        {
+            if (!h.IsKeyboardHand) return 1f;
+
+            GetHead(out Vector3 center, out float radius);
+            Vector3 fromCenter = h.Position - center;
+            float distance = fromCenter.magnitude;
+            if (distance < radius) return 1f;
+            if (distance < 1e-4f) return 0f;
+
+            if (Vector3.Dot(fromCenter / distance, LookRegionAxis()) < magnetismMinUpDot)
+            {
+                return 0f;
+            }
+
+            return distance - radius <= kbMagnetismMargin ? kbMagnetismStrength : 0f;
         }
 
         private Quaternion SafeLook(Vector3 forward)
@@ -655,6 +796,37 @@ namespace Viva.CharacterFramework
             {
                 Debug.LogWarning("[Headpat Controller] Neck or Chest not found on this model!", this);
             }
+        }
+
+        private void CreateHeadZone()
+        {
+            if (headSphere == null) return;
+
+            Transform parent = headSphere.transform;
+            Transform zoneT = parent.Find(ZoneName);
+            if (zoneT == null)
+            {
+                GameObject go = new GameObject(ZoneName);
+                zoneT = go.transform;
+                zoneT.SetParent(parent, false);
+            }
+
+            HeadpatZone zone = zoneT.GetComponent<HeadpatZone>();
+            if (zone == null)
+            {
+                zone = zoneT.gameObject.AddComponent<HeadpatZone>();
+            }
+
+            SphereCollider collider = zoneT.GetComponent<SphereCollider>();
+            if (collider == null)
+            {
+                collider = zoneT.gameObject.AddComponent<SphereCollider>();
+            }
+            collider.isTrigger = true;
+            collider.center = headSphere.center;
+            collider.radius = headSphere.radius + contactMargin / Mathf.Max(1e-4f, MaxScale(parent));
+
+            zone.Bind(this);
         }
 
         private Transform FindAbove(Transform from, string nameFragment, int maxDepth)
