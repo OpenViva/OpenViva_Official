@@ -45,6 +45,15 @@ namespace Viva.Interaction
         private RaycastHit[] hitBuffer;
         private float scanTimer;
 
+        private const int TopNCandidates = 3;
+        private struct Candidate
+        {
+            public Vector3 targetPos;
+            public Transform targetTransform;
+            public float score;
+        }
+        private readonly Candidate[] _topCandidates = new Candidate[16];
+
         private void Awake()
         {
             hitBuffer = new RaycastHit[maxHitBuffer];
@@ -89,10 +98,12 @@ namespace Viva.Interaction
             Ray ray = pointer.GetRay();
             int hitCount = Physics.SphereCastNonAlloc(ray, sphereCastRadius, hitBuffer, maxDistance, interactableLayer);
 
-            GameObject bestCandidate = null;
-            float highestScore = float.MinValue;
-            float maxDistanceSqr = maxDistance * maxDistance;
+            if (hitCount == 0) return null;
 
+            float maxDistanceSqr = maxDistance * maxDistance;
+            int validCount = 0;
+
+            // Pass 1, score all hits
             for (int i = 0; i < hitCount; i++)
             {
                 RaycastHit hit = hitBuffer[i];
@@ -104,8 +115,6 @@ namespace Viva.Interaction
                     targetPos = hit.collider.bounds.center;
                 }
 
-                Transform targetTransform = hit.transform;
-
                 Vector3 dirToTarget = targetPos - ray.origin;
                 float sqrDist = dirToTarget.sqrMagnitude;
 
@@ -114,23 +123,40 @@ namespace Viva.Interaction
                 float distance = Mathf.Sqrt(sqrDist);
                 Vector3 dirNoarmalized = dirToTarget / distance;
 
-                // Line of sight check
-                if (Physics.Linecast(ray.origin, targetPos, obstacleLayer)) continue;
-
                 float dot = Vector3.Dot(ray.direction, dirNoarmalized);
                 if (dot <= 0f) continue;
 
                 float distScore = 1f - Mathf.Clamp01(distance / maxDistance);
                 float score = (dot * angleWeight) + (distScore * distanceWeight);
 
-                if (score > highestScore)
+                _topCandidates[validCount].targetPos = targetPos;
+                _topCandidates[validCount].targetTransform = hit.transform;
+                _topCandidates[validCount].score = score;
+                validCount++;
+            }
+
+            if (validCount == 0) return null;
+
+            // Pass 2, only the top N candidates get Linecast
+            int topN = Mathf.Min(validCount, TopNCandidates);
+            for (int i = 0; i < topN; i++)
+            {
+                if (!Physics.Linecast(ray.origin, _topCandidates[i].targetPos, obstacleLayer))
                 {
-                    highestScore = score;
-                    bestCandidate = targetTransform.gameObject;
+                    return _topCandidates[i].targetTransform.gameObject;
                 }
             }
 
-            return bestCandidate;
+            // Fallback, return the best of the remaining candidates
+            for (int i = 0; i < validCount; i++)
+            {
+                if (!Physics.Linecast(ray.origin, _topCandidates[i].targetPos, obstacleLayer))
+                {
+                    return _topCandidates[i].targetTransform.gameObject;
+                }
+            }
+
+            return null;
         }
 
         private void SetTarget(GameObject newTarget)
