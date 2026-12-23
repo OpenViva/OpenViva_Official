@@ -17,6 +17,7 @@ public class RagdollSpawner : MonoBehaviour
     [Tooltip("Drag the object named Player that will move")]
     [SerializeField] private Transform playerFollowObject;
     [SerializeField] private Transform player;
+    [SerializeField] private DesktopHeadpatHand[] desktopHeadpatHands;
     [SerializeField] private Transform spawnLocation;
 
     [Header("Setup Mode")]
@@ -217,12 +218,8 @@ public class RagdollSpawner : MonoBehaviour
 
         // Fill in all the selected Extra features
         AddRagdollFeatures(ragdoll);
-
-        ragdoll.Settings.Initialize(ragdoll, newChar); // Prevents some runtime exceptions
+        
         ragdoll.User_SwitchFallState(RagdollHandler.EAnimatingMode.Standing);
-
-        // Preemtively lower the thickness of the automatically created colliders
-        ReduceAndUpdateThickness(ragdoll);
 
         // 7. Set up cloth physics
         if (physicsBoneDataList.Count != 0)
@@ -256,6 +253,11 @@ public class RagdollSpawner : MonoBehaviour
             newChar.SetActive(true);
         }
 
+        ragdoll.Settings.Initialize(ragdoll, newChar); // Prevents some runtime exceptions
+
+        // Lower the thickness of the automatically created colliders
+        ReduceAndUpdateThickness(ragdoll);
+
         Debug.Log($"Ragdoll fully auto-setup on {newChar.name}");
     }
 
@@ -273,6 +275,7 @@ public class RagdollSpawner : MonoBehaviour
         character.AddComponent<CharacterBrain>();
         character.AddComponent<DesktopHugSequence>();
         character.AddComponent<HeadpatController>();
+        character.AddComponent<HeadpatAnimator>();
 
         // Behaviors
         character.AddComponent<IdleBehavior>();
@@ -304,9 +307,7 @@ public class RagdollSpawner : MonoBehaviour
         headPat.HeadCenterOffset = headpatCenterOffset;
         headPat.FallbackHeadRadius = headpatRadius;
 
-        headPat.HandSource = player != null
-            ? player.GetComponentInChildren<DesktopHeadpatHand>()
-            : null;
+        headPat.HandSources = desktopHeadpatHands;
 
         if (headObject == null)
         {
