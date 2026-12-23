@@ -55,7 +55,7 @@ public class SeedCluster : MonoBehaviour, IItemInteractable
     }
     
     // Grab pack & mt seeds into hand (change visual)
-    public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform)
+    public bool ExecuteAction(GameObject interactor, HandSide hand, Transform handTransform, Transform targetTransform = null)
     {
         if (CurrentType == InteractionType.Grab)
         {
@@ -81,6 +81,30 @@ public class SeedCluster : MonoBehaviour, IItemInteractable
                 PlayerManager.Instance.VRRightHaptics.SendHapticImpulse(0.5f, 0.25f);
 
             return true;
+        }
+
+        // Check if pack is held
+        if (CurrentType == InteractionType.Use && targetTransform != null)
+        {
+            // Check if object being looked at is a crop space and that there are seeds left
+            if (targetTransform.TryGetComponent(out CropSpace cropSpace) && _seedCount > 0)
+            {
+                // Check if space is available
+                if (cropSpace.Occupied) return false;
+
+                // Plant the seed
+                cropSpace.PlantCrop(_seedData);
+                _seedCount--;
+
+                // Drop and disable this pack if there are no seeds left
+                if (_seedCount <= 0)
+                {
+                    OnDropped(hand);
+                    gameObject.SetActive(false);
+                }
+
+                return true;
+            }
         }
 
         return false;

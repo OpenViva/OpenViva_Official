@@ -1,5 +1,4 @@
 using UnityEngine;
-using Viva.Interaction;
 
 // Crop that can be harvested once grown
 public class Crop : MonoBehaviour/*, IItemInteractable*/
