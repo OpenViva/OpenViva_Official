@@ -1,44 +1,40 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Viva.CharacterFramework
 {
     [DisallowMultipleComponent]
     public sealed class DesktopHeadpatHand : MonoBehaviour, IHeadpatHand
     {
+        [SerializeField] private HandSide handSide = HandSide.Right;
         [SerializeField] private Camera playerCam;
         [SerializeField] private Transform playerRoot;
         [SerializeField] private Transform visualHand;
+        [SerializeField] private bool createProxyWhenEmpty = true;
+        [SerializeField] private Vector2 restOffset = new Vector2(0.25f, 0f);
         [SerializeField, Min(0.1f)] private float reachDistance = 0.6f;
-        [SerializeField, Min(0.05f)] private float offsetRadius = 0.45f;
-        [SerializeField, Min(0f)] private float mouseSensitivity = 0.0012f;
-        [SerializeField, Min(0f)] private float returnSpeed = 4f;
-        [SerializeField, Min(0f)] private float snapDistance = 0.06f;
-        [SerializeField, Min(0.01f)] private float releaseDistance = 0.085f;
+        [SerializeField, Min(0.005f)] private float palmRadius = 0.04f;
 
-        private Vector2 offset;
+        private GameObject proxy;
+        private HeadpatPalm palm;
         private Vector3 position;
         private Vector3 velocity;
-        private bool present;
         private bool snapped;
         private bool initizalized;
+        private float snapWeight;
+        private Vector3 snapPosition;
+        private Quaternion snapRotation = Quaternion.identity;
 
-        public bool IsPresent => present;
+        public bool IsPresent => isActiveAndEnabled && playerCam != null;
         public Vector3 Position => position;
         public Quaternion Rotation => playerCam != null ? playerCam.transform.rotation : Quaternion.identity;
         public Vector3 Velocity => velocity;
+        public float PalmRadius => palmRadius;
+        public bool IsKeyboardHand => true;
         public Transform Owner => playerRoot;
-        public HandSide Side => HandSide.Right;
-        public float SnapDistance => snapDistance;
-        public float ReleaseDistance => releaseDistance;
-
-        private void OnValidate()
-        {
-            if (snapDistance >= releaseDistance)
-            {
-                snapDistance = Mathf.Max(0f, releaseDistance - 0.01f);
-            }
-        }
+        public HandSide Side => handSide;
+        public float SnapWeight => snapWeight;
+        public Vector3 SnapPosition => snapPosition;
+        public Quaternion SnapRotation => snapRotation;
 
         private void Awake()
         {
@@ -56,61 +52,118 @@ namespace Viva.CharacterFramework
             {
                 playerRoot = transform;
             }
+
+            if (visualHand == null && createProxyWhenEmpty)
+            {
+                CreateProxy();
+            }
+
+            EnsurePalm();
         }
 
         private void Update()
         {
-            if (playerCam == null) return;
+            EnsurePalm();
+
+            if (playerCam == null)
+            {
+                palm.SetTarget(position, Rotation, false);
+                return;
+            }
 
             float deltaTime = Time.deltaTime;
             Transform cam = playerCam.transform;
+            Vector3 newPosition = cam.position + cam.forward * reachDistance + cam.right * restOffset.x + cam.up * restOffset.y;
 
-            Mouse mouse = Mouse.current;
-            present = mouse != null && mouse.rightButton.isPressed;
-
-            if (present)
-            {
-                offset += mouse.delta.ReadValue() * mouseSensitivity;
-                if (offset.magnitude > offsetRadius)
-                {
-                    offset = offset.normalized * offsetRadius;
-                }
-            }
-            else
-            {
-                offset = Vector2.Lerp(offset, Vector2.zero, returnSpeed * deltaTime);
-            }
-
-            Vector3 newPosition = cam.position + cam.forward * reachDistance + cam.right * offset.x + cam.up * offset.y;
             if (initizalized && deltaTime > 0f)
             {
                 velocity = (newPosition - position) / deltaTime;
             }
+
             position = newPosition;
             initizalized = true;
 
-            if (!snapped && visualHand != null)
+            palm.SetTarget(position, Rotation, true);
+        }
+
+        private void LateUpdate()
+        {
+            if (visualHand != null && palm != null)
             {
-                visualHand.SetPositionAndRotation(position, Rotation);
+                visualHand.SetPositionAndRotation(palm.Position, palm.Rotation);
             }
         }
 
+        private void OnDisable()
+        {
+            if (palm != null)
+            {
+                palm.EndSnap();
+                palm.SetTarget(position, Rotation, false);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (proxy != null)
+            {
+                Destroy(proxy);
+            }
+
+            if (palm != null)
+            {
+                Destroy(palm.gameObject);
+            }
+        }
+
+        #region Pose
         public void ApplySnapPose(Vector3 position, Quaternion rotation, float blend)
         {
-            snapped = true;
-            if (visualHand != null)
+            EnsurePalm();
+            if (!snapped)
             {
-                visualHand.SetPositionAndRotation(position, rotation);
+                palm.BeginSnap();
             }
+
+            snapped = true;
+            snapWeight = blend;
+            snapPosition = position;
+            snapRotation = rotation;
+            palm.SetSnapPose(position, rotation);
         }
 
         public void ReleaseSnapPose()
         {
             snapped = false;
-            if (visualHand != null)
+            snapWeight = 0f;
+            EnsurePalm();
+            palm.EndSnap();
+        }
+        #endregion
+
+        #region Helpers
+        private void EnsurePalm()
+        {
+            if (palm == null)
             {
-                visualHand.SetPositionAndRotation(position, Rotation);
+                palm = HeadpatPalm.Create(this, palmRadius, handSide.ToString());
             }
         }
+
+        public void IgnoreCollidersOf(Collider[] colliders)
+        {
+            EnsurePalm();
+            palm.RememberCharacterColliders(colliders);
+        }
+
+        private void CreateProxy()
+        {
+            proxy = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            proxy.name = $"HeadpatHandProxy ({handSide})";
+            Destroy(proxy.GetComponent<Collider>());
+            proxy.transform.localScale = Vector3.one * 0.08f;
+            visualHand = proxy.transform;
+        }
+        #endregion
     }
 }
