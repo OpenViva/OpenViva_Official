@@ -13,6 +13,7 @@ namespace Viva.CharacterFramework
         [SerializeField] private Vector2 restOffset = new Vector2(0.25f, 0f);
         [SerializeField, Min(0.1f)] private float reachDistance = 0.6f;
         [SerializeField, Min(0.005f)] private float palmRadius = 0.04f;
+        [SerializeField] private Vector3 handRotationOffset = new(90f, 0f, 0f);
 
         private GameObject proxy;
         private HeadpatPalm palm;
@@ -24,9 +25,9 @@ namespace Viva.CharacterFramework
         private Vector3 snapPosition;
         private Quaternion snapRotation = Quaternion.identity;
 
-        public bool IsPresent => isActiveAndEnabled && playerCam != null;
+        public bool IsPresent => isActiveAndEnabled && playerCam != null && Globals.isDesktopMode;
         public Vector3 Position => position;
-        public Quaternion Rotation => playerCam != null ? playerCam.transform.rotation : Quaternion.identity;
+        public Quaternion Rotation => playerCam != null ? playerCam.transform.rotation * Quaternion.Euler(handRotationOffset) : Quaternion.identity;
         public Vector3 Velocity => velocity;
         public float PalmRadius => palmRadius;
         public bool IsKeyboardHand => true;
@@ -83,12 +84,12 @@ namespace Viva.CharacterFramework
             position = newPosition;
             initizalized = true;
 
-            palm.SetTarget(position, Rotation, true);
+            palm.SetTarget(position, Rotation, IsPresent);
         }
 
         private void LateUpdate()
         {
-            if (visualHand != null && palm != null)
+            if (visualHand != null && palm != null && IsPresent)
             {
                 visualHand.SetPositionAndRotation(palm.Position, palm.Rotation);
             }
