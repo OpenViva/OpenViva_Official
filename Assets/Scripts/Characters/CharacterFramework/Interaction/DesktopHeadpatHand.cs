@@ -13,7 +13,7 @@ namespace Viva.CharacterFramework
         [SerializeField] private Vector2 restOffset = new Vector2(0.25f, 0f);
         [SerializeField, Min(0.1f)] private float reachDistance = 0.6f;
         [SerializeField, Min(0.005f)] private float palmRadius = 0.04f;
-        [SerializeField] private Vector3 handRotationOffset = new(90f, 0f, 0f);
+        [SerializeField] private Vector3 handRotationOffset = new(0f, -90f, -90f);
 
         private GameObject proxy;
         private HeadpatPalm palm;
