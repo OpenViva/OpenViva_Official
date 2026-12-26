@@ -164,6 +164,9 @@ public class SwitchInputMode : MonoBehaviour
                 _rightWristVRSwitcher.VRActive = false;
             }
 
+            _leftWrist.SetActive(true);
+            _rightWrist.SetActive(true);
+
             _leftWristTPD.enabled = false;
             _rightWristTPD.enabled = false;
         }
