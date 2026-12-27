@@ -124,6 +124,8 @@ namespace Viva.CharacterFramework
         private float neckStrainTimer;
         private float startTime;
         private float lateralExitTimer;
+        private Quaternion snapStartRotation = Quaternion.identity;
+        private bool snapStartCaptured;
 
         public event Action BeganPat;
         public event Action AcceptedPat;
@@ -521,11 +523,17 @@ namespace Viva.CharacterFramework
         {
             if (currHand == null) return;
 
+            if (!snapStartCaptured)
+            {
+                snapStartRotation = currHand.Rotation;
+                snapStartCaptured = true;
+            }
+
             float eased = Mathf.SmoothStep(0f, 1f, blend);
             float pull = eased * SnapPull(currHand);
             Vector3 position = Vector3.Lerp(currHand.Position, surfacePoint, pull);
-            Quaternion palm = SafeLook(surfaceDirection) * Quaternion.Euler(palmRotationOffset);
-            Quaternion rotation = Quaternion.Slerp(currHand.Rotation, palm, pull);
+            Quaternion palm = HandLook(surfaceDirection, currHand) * Quaternion.Euler(palmRotationOffset);
+            Quaternion rotation = Quaternion.Slerp(snapStartRotation, palm, pull);
 
             currHand.ApplySnapPose(position, rotation, eased);
         }
@@ -563,6 +571,7 @@ namespace Viva.CharacterFramework
             ReleaseReason reason = releaseReason;
 
             state = State.Idle;
+            snapStartCaptured = false;
             blend = 0f;
             gentleness = 0f;
             gentleTotal = 0f;
@@ -643,14 +652,16 @@ namespace Viva.CharacterFramework
             return distance - radius <= kbMagnetismMargin ? kbMagnetismStrength : 0f;
         }
 
-        private Quaternion SafeLook(Vector3 forward)
+        private Quaternion HandLook(Vector3 forward, IHeadpatHand h)
         {
-            Vector3 up = headBone.up;
-            if (Mathf.Abs(Vector3.Dot(forward, up)) > 0.98f)
+            Quaternion hand = h.Rotation;
+            Vector3 roll = hand * Vector3.right;
+            if (Mathf.Abs(Vector3.Dot(forward, roll)) > 0.98f)
             {
-                up = headBone.right;
+                roll = hand * Vector3.up;
             }
-            return Quaternion.LookRotation(forward, up);
+
+            return Quaternion.LookRotation(forward, roll);
         }
 
         private static float MaxScale(Transform transform)

@@ -10,6 +10,9 @@ namespace Viva.CharacterFramework
         [SerializeField] private Transform visualHand;
         [SerializeField] private HandSide side = HandSide.Right;
         [SerializeField, Min(0.005f)] private float palmRadius = 0.04f;
+        [SerializeField] private Vector3 handRotationOffset = new(0f, -90f, -90f);
+        [SerializeField] private Vector3 surfaceRotationOffset = Vector3.zero;
+        [SerializeField, Range(10f, 180f)] private float maxSwingDegrees = 50f;
 
         private HeadpatPalm palm;
         private Vector3 velocity;
@@ -25,7 +28,7 @@ namespace Viva.CharacterFramework
         public Quaternion SnapRotation => snapRotation;
         public bool IsPresent => isActiveAndEnabled && trackedHand != null && trackedHand.gameObject.activeInHierarchy;
         public Vector3 Position => trackedHand != null ? trackedHand.position : Vector3.zero;
-        public Quaternion Rotation => trackedHand != null ? trackedHand.rotation : Quaternion.identity;
+        public Quaternion Rotation => trackedHand != null ? trackedHand.rotation * Quaternion.Euler(handRotationOffset) : Quaternion.identity;
         public Vector3 Velocity => velocity;
         public float PalmRadius => palmRadius;
         public bool IsKeyboardHand => false;
@@ -51,19 +54,19 @@ namespace Viva.CharacterFramework
 
             float deltaTime = Time.deltaTime;
             Vector3 current = trackedHand.position;
-            if (initialized && deltaTime> 0f)
+            if (initialized && deltaTime > 0f)
             {
                 velocity = (current - lastPosition) / deltaTime;
             }
             lastPosition = current;
             initialized = true;
 
-            palm.SetTarget(current, trackedHand.rotation, IsPresent);
+            palm.SetTarget(current, Rotation, IsPresent);
         }
 
         private void LateUpdate()
         {
-            if (visualHand != null && palm != null)
+            if (visualHand != null && palm != null && IsPresent)
             {
                 visualHand.SetPositionAndRotation(palm.Position, palm.Rotation);
             }
@@ -120,6 +123,13 @@ namespace Viva.CharacterFramework
             if (palm == null)
             {
                 palm = HeadpatPalm.Create(this, palmRadius, side.ToString());
+                palm.SetSurfaceOffset(surfaceRotationOffset);
+                palm.SetLimits(maxSwingDegrees, null, 0f);
+
+                if (Owner != null)
+                {
+                    palm.IgnorePermamently(Owner.GetComponentsInChildren<Collider>(true));
+                }
             }
         }
     }

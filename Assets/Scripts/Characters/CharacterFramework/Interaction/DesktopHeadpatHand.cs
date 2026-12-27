@@ -14,6 +14,9 @@ namespace Viva.CharacterFramework
         [SerializeField, Min(0.1f)] private float reachDistance = 0.6f;
         [SerializeField, Min(0.005f)] private float palmRadius = 0.04f;
         [SerializeField] private Vector3 handRotationOffset = new(0f, -90f, -90f);
+        [SerializeField] private Vector3 surfaceRotationOffset = Vector3.zero;
+        [SerializeField, Range(10f, 180f)] private float maxSwingDegrees = 50f;
+        [SerializeField, Min(0f)] private float cameraDistanceRadius = 0.3f;
 
         private GameObject proxy;
         private HeadpatPalm palm;
@@ -148,6 +151,13 @@ namespace Viva.CharacterFramework
             if (palm == null)
             {
                 palm = HeadpatPalm.Create(this, palmRadius, handSide.ToString());
+                palm.SetSurfaceOffset(surfaceRotationOffset);
+                palm.SetLimits(maxSwingDegrees, playerCam != null ? playerCam.transform : null, cameraDistanceRadius);
+
+                if (Owner != null)
+                {
+                    palm.IgnorePermamently(Owner.GetComponentsInChildren<Collider>(true));
+                }
             }
         }
 
