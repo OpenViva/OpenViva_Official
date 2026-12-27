@@ -32,7 +32,7 @@ namespace Viva.CharacterFramework
         [SerializeField] private CharacterBrain brain;
         [SerializeField] private Transform headBone;
         [SerializeField] private SphereCollider headSphere;
-        [SerializeField] private Vector3 headCenterOffset = Vector3.zero;
+        [SerializeField] private Vector3 headCenterOffset = new(0f, -0.05f, 0f);
         [SerializeField, Min(0.01f)] private float fallbackHeadRadius = 0.11f;
         [SerializeField] private MonoBehaviour handSource;
         [SerializeField] private bool logStates = false;
@@ -72,6 +72,11 @@ namespace Viva.CharacterFramework
         [SerializeField, Min(0.01f)] private float snapBlendOutSeconds = 0.4f;
         [SerializeField, Min(0f)] private float surfaceSkin = 0.01f;
         [SerializeField] private Vector3 palmRotationOffset = new Vector3(0f, 8f, -90f);
+
+        public enum PalmRollSource { CharacterForward, HandRight, HandUp, }
+
+        [SerializeField] private PalmRollSource palmRollSource = PalmRollSource.CharacterForward;
+        [SerializeField, Range(10f, 90f)] private float patCapDegrees = 45f;
 
         [Header("Strokes")]
         [SerializeField, Min(0f)] private float softSpeed = 0.2f;
@@ -371,6 +376,13 @@ namespace Viva.CharacterFramework
                 direction = (horizontal.normalized * flat + regionAxis * detectionMinUpDot).normalized;
             }
 
+            Vector3 capAxis = LookRegionAxis();
+            float capRad = patCapDegrees * Mathf.Deg2Rad;
+            if (Vector3.Dot(direction, capAxis) < Mathf.Cos(capRad))
+            {
+                direction = Vector3.RotateTowards(capAxis, direction, capRad, 0f).normalized;
+            }
+
             surfaceDirection = direction;
             surfacePoint = center + direction * (radius + surfaceSkin);
 
@@ -654,11 +666,17 @@ namespace Viva.CharacterFramework
 
         private Quaternion HandLook(Vector3 forward, IHeadpatHand h)
         {
-            Quaternion hand = h.Rotation;
-            Vector3 roll = hand * Vector3.right;
+            Vector3 roll;
+            switch (palmRollSource)
+            {
+                case PalmRollSource.HandRight: roll = h.Rotation * Vector3.right; break;
+                case PalmRollSource.HandUp: roll = h.Rotation * Vector3.up; break;
+                default: roll = transform.forward; break;
+            }
+
             if (Mathf.Abs(Vector3.Dot(forward, roll)) > 0.98f)
             {
-                roll = hand * Vector3.up;
+                roll = transform.right;
             }
 
             return Quaternion.LookRotation(forward, roll);

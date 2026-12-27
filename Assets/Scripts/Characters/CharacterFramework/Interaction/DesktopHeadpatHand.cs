@@ -16,6 +16,8 @@ namespace Viva.CharacterFramework
         [SerializeField] private Vector3 handRotationOffset = new(0f, -90f, -90f);
         [SerializeField] private Vector3 surfaceRotationOffset = Vector3.zero;
         [SerializeField, Range(10f, 180f)] private float maxSwingDegrees = 50f;
+        [SerializeField, Min(0.05f)] private float maxHandSpeed = 3f;
+        [SerializeField, Min(0.1f)] private float maxHandTurnRate = 10f;
         [SerializeField, Min(0f)] private float cameraDistanceRadius = 0.3f;
 
         private GameObject proxy;
@@ -152,7 +154,7 @@ namespace Viva.CharacterFramework
             {
                 palm = HeadpatPalm.Create(this, palmRadius, handSide.ToString());
                 palm.SetSurfaceOffset(surfaceRotationOffset);
-                palm.SetLimits(maxSwingDegrees, playerCam != null ? playerCam.transform : null, cameraDistanceRadius);
+                palm.SetLimits(maxSwingDegrees, playerCam != null ? playerCam.transform : null, cameraDistanceRadius, maxHandSpeed, maxHandTurnRate);
 
                 if (Owner != null)
                 {

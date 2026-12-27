@@ -54,6 +54,8 @@ namespace Viva.CharacterFramework
         private float maxSwingDegrees = 50f;
         private Transform limitCenter;
         private float limitRadius = 0.3f;
+        private float maxSpeed = 3f;
+        private float maxTurnRate = 10f;
 
         // Public
         public IHeadpatHand HandOwner => handOwner;
@@ -150,6 +152,15 @@ namespace Viva.CharacterFramework
             float rotFraction = 1f - Mathf.Exp(-RotationResponsePerSecond * dt);
             rb.AddTorque((desiredAngular - rb.angularVelocity) * rotFraction, ForceMode.VelocityChange);
 
+            if (rb.linearVelocity.sqrMagnitude > maxSpeed * maxSpeed)
+            {
+                rb.linearVelocity = rb.linearVelocity.normalized * maxSpeed;
+            }
+            if (rb.angularVelocity.sqrMagnitude > maxTurnRate * maxTurnRate)
+            {
+                rb.angularVelocity = rb.angularVelocity.normalized * maxTurnRate;
+            }
+
             if (Mathf.Abs(angle) > maxSwingDegrees)
             {
                 Vector3 towardGoal = axis.normalized * Mathf.Sign(angle);
@@ -200,11 +211,13 @@ namespace Viva.CharacterFramework
             }
         }
 
-        public void SetLimits(float maxSwing, Transform center, float radius)
+        public void SetLimits(float maxSwing, Transform center, float radius, float speedCat, float turnCap)
         {
             maxSwingDegrees = Mathf.Max(1f, maxSwing);
             limitCenter = center;
             limitRadius = Mathf.Max(0f, radius);
+            maxSpeed = Mathf.Max(0.05f, speedCat);
+            maxTurnRate = Mathf.Max(0.1f, turnCap);
         }
 
         public void SetSurfaceOffset(Vector3 eulerOffset)
