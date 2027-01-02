@@ -293,21 +293,21 @@ public class FruitCutMinigame : MonoBehaviour
         }
         else if (_otherObjectGrabScriptL != null) { freeHand = 2; }
 
-        Crop cropScript = null;
+        CropLogic cropScript = null;
         switch (_selectedFruit)
         {
             case Fruit.Strawberry:
-                cropScript = Instantiate(_strawberryCrop.gameObject).GetComponent<Crop>();
+                cropScript = Instantiate(_strawberryCrop.gameObject).GetComponent<CropLogic>();
                 cropScript.gameObject.name = _strawberryCrop.gameObject.name;
                 break;
 
             case Fruit.Peach:
-                cropScript = Instantiate(_peachCrop.gameObject).GetComponent<Crop>();
+                cropScript = Instantiate(_peachCrop.gameObject).GetComponent<CropLogic>();
                 cropScript.gameObject.name = _peachCrop.gameObject.name;
                 break;
 
             case Fruit.Cantaloupe:
-                cropScript = Instantiate(_cantaloupeCrop.gameObject).GetComponent<Crop>();
+                cropScript = Instantiate(_cantaloupeCrop.gameObject).GetComponent<CropLogic>();
                 cropScript.gameObject.name = _cantaloupeCrop.gameObject.name;
                 break;
         }

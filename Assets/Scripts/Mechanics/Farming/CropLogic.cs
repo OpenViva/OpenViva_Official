@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Crop that can be harvested once grown
-public class Crop : MonoBehaviour/*, IItemInteractable*/
+public class CropLogic : MonoBehaviour/*, IItemInteractable*/
 {
     // FIELDS
 
@@ -13,6 +13,7 @@ public class Crop : MonoBehaviour/*, IItemInteractable*/
     private float _multiplier = 1;      // How quickly the seed is growing
     private float _phase = 0;           // What phase of growth this crop is in (scale)
     private float _nextPhaseTime;       // Time at which to change to the next phase
+    private float _water = 0;           // How much water this crop has
 
     // PROPERTIES
 
@@ -63,4 +64,9 @@ public class Crop : MonoBehaviour/*, IItemInteractable*/
 
         _phase++;
     }
+
+    // Calculate the current multiplier
+    private void CalcMultiplier() => _multiplier = 1 + (_water * 0.5f);
+
+    public void GiveWater(float volume) { if (_water < 1) _water += volume; }
 }

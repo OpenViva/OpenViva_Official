@@ -17,7 +17,7 @@ public class CropSpace : MonoBehaviour, IItemInteractable
     {
         GameObject crop = Instantiate(seed.CropPrefab, gameObject.transform);
         crop.transform.localPosition = Vector3.zero;
-        crop.GetComponent<Crop>().InitCrop(seed);
+        crop.GetComponent<CropLogic>().InitCrop(seed);
         Occupied = true;
         Debug.Log("Planted seed.");
     }
